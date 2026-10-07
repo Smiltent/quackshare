@@ -3,7 +3,7 @@ import { Router, Request, Response } from "express"
 
 const router = Router()
 
-router.get("/", (res: Response, req: Request) => {
+router.get("/", (req: Request, res: Response) => {
     res.render("index")
 })
 

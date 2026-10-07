@@ -4,11 +4,15 @@ import mongoose from "mongoose"
 export default class Mongo {
     public ready: Promise<void>
 
-    constructor(private uri: string = process.env.MONGO_URI!) {
+    constructor(private uri: string = process.env.MONGO_URI ?? "") {
         this.ready = this.connect()
     }
 
     private async connect() {
+        if (!this.uri) {
+            throw new Error("MONGO_URI is not configured")
+        }
+
         try {
             console.debug("Connecting to Database...")
             mongoose.connect(this.uri, {

@@ -23,7 +23,7 @@ export default class Express {
     private async public() {
         this.app.use(
             "/public",
-            express.static(path.join(__dirname, "..", "public"), {
+            express.static(path.join(import.meta.dirname!, "..", "public"), {
                 etag: process.env.NODE_ENV !== "dev",
                 lastModified: process.env.NODE_ENV !== "dev",
                 maxAge: process.env.NODE_ENV !== "dev" ? 0 : '60s'
