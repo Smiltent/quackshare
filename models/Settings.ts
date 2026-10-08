@@ -1,5 +1,5 @@
 
-import mongoose, { Schema } from "mongoose"
+import mongoose, { Schema, InferSchemaType } from "mongoose"
 
 const SettingsSchema = new Schema({
     key: { type: String, default: "global", unique: true },
@@ -16,6 +16,7 @@ const SettingsSchema = new Schema({
     authenticatedMaxUploadLimit: { type: Number, default: (2**30)*10, min: 0 },
     authenticatedMaxDays: { type: Number, default: 30, min: 0 }
 
-})
+}, { timestamps: true })
 
-export default mongoose.model("Settings", SettingsSchema)
+export type SettingsData = InferSchemaType<typeof SettingsSchema>
+export const Settings = mongoose.model("Settings", SettingsSchema)

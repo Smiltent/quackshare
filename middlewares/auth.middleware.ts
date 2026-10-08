@@ -10,12 +10,14 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
     if (!req.session?.userId || req.session?.role !== "admin") {
-        return res.status(404).send("Not found")
+        return res.status(404).send("not found")
     }
+    next()
 }
 
 export function requireGuest(req: Request, res: Response, next: NextFunction) {
     if (req.session?.userId) {
         return res.redirect("/")
     }
+    next()
 }

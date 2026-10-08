@@ -1,0 +1,27 @@
+
+import { Settings, SettingsData } from "@/models/Settings.ts"
+
+let cache: SettingsData | null = null
+
+export async function getSettings() {
+    if (!cache) {
+        cache = await Settings.findOneAndUpdate(
+            { key: "global" },
+            { $setOnInsert: { key: "global" }},
+            { upsert: true, new: true, lean: true }
+        )
+    }
+
+    return cache
+}
+
+export async function updateSettings(patch: SettingsData) {
+    const updated = await Settings.findOneAndUpdate(
+        { key: "global" },
+        { $set: patch },
+        { upsert: true, new: true, lean: true, runValidators: true }
+    )
+
+    cache = updated
+    return updated
+}

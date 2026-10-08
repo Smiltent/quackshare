@@ -1,20 +1,6 @@
 
+import { generate } from "@/utils/generateString.ts"
 import mongoose, { Schema } from "mongoose"
-import crypto from "node:crypto"
-
-// yes, the S's are removed
-const ALPHABET = "abcdefghijklmnopqrtuvwxyzABCDEFGHIJKLMNOPQRTUVWXYZ1234567890"
-
-function generate(length: number = 10) {
-    const b = crypto.randomBytes(length)
-    let code = ''
-
-    for (let i = 0; i < length; i++) {
-        code += ALPHABET[b[i] % ALPHABET.length]
-    }
-
-    return code 
-}
 
 const FileSchema = new Schema({
     owner: { type: mongoose.Types.ObjectId, ref: "User", index: true },
@@ -49,12 +35,5 @@ FileSchema.statics.generateCode = generate
 FileSchema.virtual("isExpired").get(function () {
     return this.status === "expired" || this.expiresAt <= new Date()
 })
-
-FileSchema.methods.isDL = function () {
-    if (this.status !== "active") return false
-    if (this.isExpired) return false
-
-    return true
-}
 
 export default mongoose.model("File", FileSchema)
