@@ -2,8 +2,12 @@
 import rootMiddleware from "@/middlewares/root.middleware.ts"
 import express, { Request, Response } from "express"
 import expressLayouts from "express-ejs-layouts"
-import rootRoute from "@/routes/root.route.ts"
+import MongoStore from "connect-mongo"
+import session from "express-session"
 import path from "node:path"
+
+import rootRoute from "@/routes/root.route.ts"
+import authRoute from "@/routes/auth.route.ts"
 
 export default class Express {
     private app: express.Express
@@ -36,6 +40,21 @@ export default class Express {
         this.app.use(express.json())
         this.app.use(express.urlencoded({ extended: true }))
 
+        this.app.use(session({
+            secret: process.env.SESSION_SECRET!,
+            resave: false,
+            saveUnitialized: false,
+            store: MongoStore.create({
+                mongoUrl: process.env.MONGO_URI,
+                collectionName: "sessions"
+            }),
+            cookie: {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "prod",
+                maxAge: 1000 * 60 * 60 * 24 * 7 // 7 days
+            }
+        }))
+
         this.app.set("view engine", "ejs")
         this.app.set("layout", "components/$layout")
 
@@ -43,6 +62,7 @@ export default class Express {
     }
 
     private async routes() {
+        this.app.use("/auth", authRoute)
         this.app.use("/", rootRoute)
 
         this.app.use((_req: Request, res: Response) => {

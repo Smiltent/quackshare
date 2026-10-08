@@ -16,7 +16,7 @@
 Rename [.env.example](.env.example) to .env and configure values.
 Install the [Deno](https://deno.com/) runtime. Then, run:
 ```sh
-deno run prod
+deno run start
 ```
 The server will be active on `http://localhost:3000`!
 

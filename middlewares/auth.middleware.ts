@@ -1,0 +1,21 @@
+
+import { Request, Response, NextFunction } from "express"
+
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+    if (!req.session?.userId) {
+        return res.redirect("/login")
+    }
+    next()
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+    if (!req.session?.userId || req.session?.role !== "admin") {
+        return res.status(404).send("Not found")
+    }
+}
+
+export function requireGuest(req: Request, res: Response, next: NextFunction) {
+    if (req.session?.userId) {
+        return res.redirect("/")
+    }
+}
