@@ -71,7 +71,7 @@ router.post("/upload", upload.single("file"), async (req: Request, res: Response
         await User.findByIdAndUpdate(user._id, { $inc: { usedStorage: req.file.size } })
     }
 
-    res.redirect(`/f/${file.url}`)
+    res.redirect(`/`)
 })
 
 router.get("/f/:code", async (req: Request, res: Response) => {
