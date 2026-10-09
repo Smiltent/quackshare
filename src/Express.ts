@@ -6,6 +6,7 @@ import MongoStore from "connect-mongo"
 import session from "express-session"
 import path from "node:path"
 
+import uploadRoute from "@/routes/file.route.ts"
 import rootRoute from "@/routes/root.route.ts"
 import authRoute from "@/routes/auth.route.ts"
 
@@ -43,7 +44,7 @@ export default class Express {
         this.app.use(session({
             secret: process.env.SESSION_SECRET!,
             resave: false,
-            saveUnitialized: false,
+            saveUninitialized: false,
             store: MongoStore.create({
                 mongoUrl: process.env.MONGO_URI,
                 collectionName: "sessions"
@@ -63,6 +64,7 @@ export default class Express {
 
     private async routes() {
         this.app.use("/auth", authRoute)
+        this.app.use("/", uploadRoute)
         this.app.use("/", rootRoute)
 
         this.app.use((_req: Request, res: Response) => {

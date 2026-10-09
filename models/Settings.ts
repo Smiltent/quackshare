@@ -4,7 +4,7 @@ import mongoose, { Schema, InferSchemaType } from "mongoose"
 const SettingsSchema = new Schema({
     key: { type: String, default: "global", unique: true },
     
-    allowUnauthorizedUserUpload: { type: Boolean, default: false },
+    allowUnauthorizedUserUpload: { type: Boolean, default: true },
     allowRegistering: { type: Boolean, default: true },
     registeringInviteOnly: { type: Boolean, default: false },
 

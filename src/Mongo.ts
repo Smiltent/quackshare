@@ -15,7 +15,7 @@ export default class Mongo {
 
         try {
             console.debug("Connecting to Database...")
-            mongoose.connect(this.uri, {
+            await mongoose.connect(this.uri, {
                 maxPoolSize: 20
             })
 
