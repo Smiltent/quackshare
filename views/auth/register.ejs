@@ -16,6 +16,10 @@
             <input type="email" name="email" placeholder="email">
             <input type="password" name="pass" placeholder="password">
 
+            <% if (settings.registeringInviteOnly) { %>
+                <input type="text" name="invite" placeholder="invite code">
+            <% } %>
+
             <input type="submit" value="create account">
         </form>
     </div>
