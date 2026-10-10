@@ -6,6 +6,21 @@ const maxUpload = authenticated
 
 <div class="container">
     <div class="header">
+        <div class="left">
+            <% if (authenticated && authenticated.role === "admin") { %>
+                <a href="/admin"><%- getIcon("users-gear", "block s1") %> admin</a>
+            <% } %>
+        </div>
+        <div class="right">
+            <% if (authenticated) { %>
+                <a href="/settings"><%- getIcon("gear", "block s2") %> settings</a>
+            <% } else { %>
+                <a href="/login"><%- getIcon("right-to-bracket", "block s1") %> login</a>
+            <% } %>
+        </div>
+    </div>
+
+    <div class="titleHeader">
         <h1>quackshare</h1>
         <p>Uploads up to <span class="primary-bg"><%= (maxUpload / 1024 / 1024).toFixed(0) %>MB</span> are allowed!</p>
     </div>
