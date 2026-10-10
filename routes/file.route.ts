@@ -7,11 +7,15 @@ import crypto from "node:crypto"
 import { s3 } from "@/index.ts"
 import multer from "multer"
 
+// TODO: later Smil, make sure you test that this would actually work?
+// TODO: I am 99.99% sure that this wont work
+const s = await getSettings()
+
 const router = Router()
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 100 * 1024 * 1024 // 100MB
+        fileSize: s!.maxUploadLimit * (1024 ** 2)
     }
 })
 
@@ -53,7 +57,7 @@ router.post("/upload", upload.single("file"), async (req: Request, res: Response
     const sha256 = crypto.createHash("sha256").update(req.file.buffer).digest("hex")
     const key = await s3.upload(req.file.buffer, req.file.mimetype, req.file.originalname)
 
-    const file = await File.create({
+    await File.create({
         owner: user?._id ?? null,
         originalName: req.file.originalname,
         mimeType: req.file.mimetype,

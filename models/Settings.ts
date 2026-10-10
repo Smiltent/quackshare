@@ -8,6 +8,9 @@ const SettingsSchema = new Schema({
     allowRegistering: { type: Boolean, default: true },
     registeringInviteOnly: { type: Boolean, default: false },
 
+    // used for limiting how much can be uploaded - even for admins
+    maxUploadLimit: { type: Number, default: 2**30, min: 0 },
+
     // default - 200MB & 7d
     unauthenticatedMaxUploadLimit: { type: Number, default: (25 * 2**23), min: 0 },
     unauthenticatedMaxDays: { type: Number, default: 7, min: 0 },
