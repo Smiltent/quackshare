@@ -74,7 +74,7 @@ router.post("/login", async (req: Request, res: Response) => {
 
 router.post("/logout", (req: Request, res: Response) => {
     req.session.destroy(() => {
-        res.redirect("/login")
+        res.redirect("/")
     })
 })
 

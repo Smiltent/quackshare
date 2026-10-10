@@ -71,7 +71,10 @@ export default class Express {
         this.app.use("/", rootRoute)
 
         this.app.use((_req: Request, res: Response) => {
-            res.status(404).send("404")
+            res.status(404).render("error", {
+                status: 404,
+                message: "requested page could not be found"
+            })
         })
     }
 

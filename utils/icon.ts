@@ -6,7 +6,9 @@ import * as s from "@fortawesome/free-solid-svg-icons"
 library.add(
     s.faRightToBracket, 
     s.faGear, 
-    s.faUsersGear
+    s.faUsersGear,
+    s.faHouse,
+    s.faKey
 )
 
 export default function getIcon(name: string, extra: string = "") {

@@ -13,9 +13,14 @@ const maxUpload = authenticated
         </div>
         <div class="right">
             <% if (authenticated) { %>
-                <a href="/settings"><%- getIcon("gear", "block s2") %> settings</a>
+                <a href="/settings"><%- getIcon("gear", "block s1") %> settings</a>
+                <form action="/logout" method="POST">
+                    <button type="submit"><%- getIcon("right-to-bracket", "block s1") %> logout</button>
+                </form>
+                <p>hello, <%= authenticated.user %></p>
             <% } else { %>
                 <a href="/login"><%- getIcon("right-to-bracket", "block s1") %> login</a>
+                <a href="register"><%- getIcon("key", "block s1") %> register</a>
             <% } %>
         </div>
     </div>

@@ -1,0 +1,22 @@
+
+<div class="container">
+    <img id="errImg" src="https://random-d.uk/api/http/<%= status %>.jpg" alt="HTTP <%= status %>" hidden>
+
+    <div id="errFallback" hidden>
+        <h1><%= status %></h1>
+        <p><%= message %></p>
+    </div>
+</div>
+
+<script>
+    const img = document.getElementById("errImg")
+    const fallback = document.getElementById("errFallback")
+
+    img.addEventListener("load", () => {
+        img.hidden = false
+    })
+
+    img.addEventListener("error", () => {
+        fallback.hidden = false
+    })
+</script>
