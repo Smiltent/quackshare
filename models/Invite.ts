@@ -1,6 +1,6 @@
 
 import mongoose, { Schema } from "mongoose"
-import { generate } from "@/utils/generateString.ts";
+import { generate } from "@/utils/rng.ts"
 
 const InviteSchema = new Schema({
     owner: { type: mongoose.Types.ObjectId, ref: "User", index: true },

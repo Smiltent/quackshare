@@ -9,6 +9,7 @@ import path from "node:path"
 import uploadRoute from "@/routes/file.route.ts"
 import rootRoute from "@/routes/root.route.ts"
 import authRoute from "@/routes/auth.route.ts"
+import getIcon from "@/utils/icon.ts"
 
 export default class Express {
     private app: express.Express
@@ -56,6 +57,8 @@ export default class Express {
             }
         }))
 
+        this.app.locals.getIcon = getIcon
+
         this.app.set("view engine", "ejs")
         this.app.set("layout", "components/$layout")
 
@@ -63,8 +66,8 @@ export default class Express {
     }
 
     private async routes() {
-        this.app.use("/auth", authRoute)
         this.app.use("/", uploadRoute)
+        this.app.use("/", authRoute)
         this.app.use("/", rootRoute)
 
         this.app.use((_req: Request, res: Response) => {

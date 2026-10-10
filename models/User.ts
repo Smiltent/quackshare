@@ -3,7 +3,8 @@ import mongoose, { Schema } from "mongoose"
 import bcrypt from "bcrypt"
 
 const UserSchema = new Schema({
-    user: { type: String, required: true, lowercase: true, trim: true, index: true },
+    user: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     pass: { type: String, required: true },
 
     role: { type: String, enum: ["user", "admin"], default: "user" },

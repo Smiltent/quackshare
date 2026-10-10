@@ -1,6 +1,6 @@
 
-import { generate } from "@/utils/generateString.ts"
 import mongoose, { Schema } from "mongoose"
+import { generate } from "@/utils/rng.ts"
 
 const FileSchema = new Schema({
     owner: { type: mongoose.Types.ObjectId, ref: "User", index: true },
