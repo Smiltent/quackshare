@@ -47,7 +47,7 @@ router.post("/upload", upload.single("file"), async (req: Request, res: Response
 
     if (req.file.size > maxUploadLimit) {
         const limit = (maxUploadLimit / 1024 / 1024).toFixed()
-        return res.status(413).render("upload", { err: `file exceeds max upload size of ${limit}MB` })
+        return res.status(413).render("index", { err: `file exceeds max upload size of ${limit}MB` })
     }
 
     let days = parseInt(req.body.days) || 7
