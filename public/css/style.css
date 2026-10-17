@@ -51,6 +51,12 @@ input:focus {
 
 /* main */
 
+#bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+}
+
 .container {
     width: 40rem;
     margin: 0 auto;
