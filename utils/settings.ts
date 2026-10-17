@@ -8,7 +8,7 @@ export async function getSettings() {
         cache = await Settings.findOneAndUpdate(
             { key: "global" },
             { $setOnInsert: { key: "global" }},
-            { upsert: true, new: true, lean: true }
+            { upsert: true, returnDocument: 'after', lean: true }
         )
     }
 

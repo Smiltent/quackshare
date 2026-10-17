@@ -7,15 +7,11 @@ import crypto from "node:crypto"
 import { s3 } from "@/index.ts"
 import multer from "multer"
 
-// TODO: later Smil, make sure you test that this would actually work?
-// TODO: I am 99.99% sure that this wont work
-const s = await getSettings()
-
 const router = Router()
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: s!.maxUploadLimit * (1024 ** 2)
+        fileSize: 100 * (1024 ** 2)
     }
 })
 
