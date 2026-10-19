@@ -15,7 +15,7 @@ export async function getSettings() {
     return cache
 }
 
-export async function updateSettings(patch: SettingsData) {
+export async function updateSettings(patch: Partial<SettingsData>) {
     const updated = await Settings.findOneAndUpdate(
         { key: "global" },
         { $set: patch },

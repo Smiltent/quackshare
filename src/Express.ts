@@ -7,6 +7,7 @@ import session from "express-session"
 import path from "node:path"
 
 import uploadRoute from "@/routes/file.route.ts"
+import adminRoute from "@/routes/admin.route.ts"
 import rootRoute from "@/routes/root.route.ts"
 import authRoute from "@/routes/auth.route.ts"
 import getIcon from "@/utils/icon.ts"
@@ -69,6 +70,8 @@ export default class Express {
         this.app.use("/", uploadRoute)
         this.app.use("/", authRoute)
         this.app.use("/", rootRoute)
+
+        this.app.use("/admin", adminRoute)
 
         this.app.use((_req: Request, res: Response) => {
             res.status(404).render("error", {
