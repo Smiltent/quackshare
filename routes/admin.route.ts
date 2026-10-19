@@ -32,6 +32,9 @@ router.post("/settings", async (req: Request, res: Response) => {
         allowRegistering: b.allowRegistering === "on",
         registeringInviteOnly: b.registeringInviteOnly === "on",
 
+        webhookUrl: b.webhookUrl,
+        storageLimit: numb(b.storageLimit, 1000) * 2**20,
+
         unauthenticatedMaxUploadLimit: numb(b.unauthMaxMB, 25) * 2**20,
         unauthenticatedMaxDays: numb(b.authMaxMB, 1024) * 2**20,
         authenticatedMaxUploadLimit: numb(b.unauthMaxDays, 7),

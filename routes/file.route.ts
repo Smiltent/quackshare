@@ -6,6 +6,7 @@ import File from "@/models/File.ts"
 import crypto from "node:crypto"
 import { s3 } from "@/index.ts"
 import multer from "multer"
+import { checkStorageAndNotify } from "@/utils/notify.ts";
 
 const router = Router()
 const upload = multer({
@@ -66,6 +67,8 @@ router.post("/upload", upload.single("file"), async (req: Request, res: Response
         status: "active",
         expiresAt: new Date(Date.now() + days * 24 * 60 * 60 * 1000)
     })
+
+    checkStorageAndNotify()
 
     if (user) {
         await User.findByIdAndUpdate(user._id, { $inc: { usedStorage: req.file.size } })
