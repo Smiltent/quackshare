@@ -1,0 +1,23 @@
+
+<div class="container">
+    <div class="header">
+        <div class="left"></div>
+        <div class="right">
+            <a href="/4"><%- getIcon("house", "block s1") %> home</a>
+        </div>
+    </div>
+
+    <div class="titleHeader">
+        <h1><%= file.originalName %></h1>
+        <p>
+            <%= (file.sizeInBytes / 2**20).toFixed(1) %> MB
+            expires <%= new Date(file.expiresAt).toLocaleString() %>
+        </p>
+    </div>
+
+    <div class="upload">
+        <a href="<%= dl %>" class="uploadBtn" download>
+            <%- getIcon("download", "block s1") %> download
+        </a>
+    </div>
+</div>

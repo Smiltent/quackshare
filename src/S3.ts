@@ -42,10 +42,11 @@ export default class S3 {
         return res
     }
 
-    public async getPresignedUrl(key: string, expiresIn: number = 3600) {
+    public async getPresignedUrl(key: string, filename: string, expiresIn: number = 3600) {
         const command = new GetObjectCommand({
             Bucket: this.bucket,
-            Key: key
+            Key: key,
+            ResponseContentDisposition: `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`
         })
 
         return getSignedUrl(this.client, command, { expiresIn })

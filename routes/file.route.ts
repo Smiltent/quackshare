@@ -98,7 +98,7 @@ router.get("/f/:code", async (req: Request, res: Response) => {
         const stream = obj.Body as NodeJS.ReadableStream
         stream.pipe(res)
     } else {
-        const dl = await s3.getPresignedUrl(file.s3.key)
+        const dl = await s3.getPresignedUrl(file.s3.key, file.originalName)
         res.render("download", { file, dl })
     }
 })
