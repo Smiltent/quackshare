@@ -15,30 +15,39 @@ router.post("/register", async (req: Request, res: Response) => {
     const { user, email, pass, invite } = req.body
 
     const settings = await getSettings()
-    if (!settings) return res.status(500).render("register", { err: "unable to load settings" })
+    if (!settings) return res.status(500).render("auth/register", { err: "unable to load settings" })
     
-    if (!settings.allowRegistering) return res.status(400).render("register", { err: "registering is currently disabled" })
+    if (!settings.allowRegistering) return res.status(400).render("auth/register", { err: "registering is currently disabled" })
 
     if (settings.registeringInviteOnly) {
-        if (!invite) return res.status(400).render("register", { err: "an invite code is required"})
+        if (!invite) return res.status(400).render("auth/register", { err: "an invite code is required"})
         
         const valid = await Invite.findOne({ code: invite })
-        if (!valid || valid.used >= valid.uses) return res.status(400).render("register", { err: "invalid or fully used invite code" })
+        if (!valid || valid.used >= valid.uses) return res.status(400).render("auth/register", { err: "invalid or fully used invite code" })
 
         await Invite.findByIdAndUpdate(valid._id, { $inc: { used: 1 } })
         req.body._inviteOwner = invite.owner
     }
 
-    if (!user || !email || !pass) return res.status(400).render("register", { err: "username, email and password are required" })
-    if (user == email) return res.status(400).render("register", { err: "username cannot be the same as email" })
+    if (!user || !email || !pass) return res.status(400).render("auth/register", { err: "username, email and password are required" })
+    if (user == email) return res.status(400).render("auth/register", { err: "username cannot be the same as email" })
     
     const existsUser = await User.findOne({ user: user.toLowerCase().trim() })
-    if (existsUser) return res.status(409).render("register", { err: "username is already taken" })
+    if (existsUser) return res.status(409).render("auth/register", { err: "username is already taken" })
 
     const existsMail = await User.findOne({ email: email.toLowerCase().trim() })
-    if (existsMail) return res.status(409).render("register", { err: "email is already taken" })
+    if (existsMail) return res.status(409).render("auth/register", { err: "email is already taken" })
 
-    const neww = await User.create({ user, email, pass, invitedBy: req.body._inviteOwner ?? null })
+    const isFirst = (await User.estimatedDocumentCount()) === 0
+
+    const neww = await User.create({ 
+        user, 
+        email, 
+        pass, 
+        invitedBy: req.body._inviteOwner ?? null,
+        role: isFirst ? "admin" : "user"
+    })
+
     req.session.userId = neww._id.toString()
     req.session.role = neww.role
 
@@ -53,7 +62,7 @@ router.post("/login", async (req: Request, res: Response) => {
     const auth = String(req.body.auth ?? "").trim().toLowerCase()
     const pass = String(req.body.pass ?? "")
 
-    if (!auth || !pass) return res.status(400).render("login", { err: "identifier and password are required" })
+    if (!auth || !pass) return res.status(400).render("auth/login", { err: "identifier and password are required" })
 
     const found = await User.findOne({ 
         $or: [
@@ -61,10 +70,10 @@ router.post("/login", async (req: Request, res: Response) => {
             { email: auth }
         ]
     })
-    if (!found) return res.status(401).render("login", { err: "invalid credentials" })
+    if (!found) return res.status(401).render("auth/login", { err: "invalid credentials" })
 
     const valid = await bcrypt.compare(pass, found.pass)
-    if (!valid) return res.status(401).render("login", { err: "invalid credentials" })
+    if (!valid) return res.status(401).render("auth/login", { err: "invalid credentials" })
 
     req.session.userId = found._id.toString()
     req.session.role = found.role
@@ -77,6 +86,5 @@ router.post("/logout", (req: Request, res: Response) => {
         res.redirect("/")
     })
 })
-
 
 export default router

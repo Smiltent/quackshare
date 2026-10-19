@@ -20,6 +20,10 @@
                 <input type="text" name="invite" placeholder="invite code">
             <% } %>
 
+            <% if (typeof err !== "undefined" && err) { %>
+                <p class="error"><%= err %></p>
+            <% } %>
+
             <input type="submit" value="create account">
         </form>
     </div>

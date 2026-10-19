@@ -18,7 +18,6 @@ const SettingsSchema = new Schema({
     // default - 1GB & 30d
     authenticatedMaxUploadLimit: { type: Number, default: 2**30, min: 0 },
     authenticatedMaxDays: { type: Number, default: 30, min: 0 }
-
 }, { timestamps: true })
 
 export type SettingsData = InferSchemaType<typeof SettingsSchema>

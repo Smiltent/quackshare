@@ -9,6 +9,8 @@
     --background: #0c0208;
     --primary: #eb83c4;
     --accent: #e3d54f;
+
+    --red: #eb83c4;
 }
 
 body {
@@ -205,4 +207,9 @@ input:focus {
 
 .authForm input[type="submit"]:active {
     transform: translateY(1px);
+}
+
+.authForm form .error {
+    text-align: center;
+    color: var(--red);
 }
