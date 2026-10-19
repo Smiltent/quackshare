@@ -6,6 +6,7 @@ import Invite from "@/models/Invite.ts"
 import File from "@/models/File.ts"
 import User from "@/models/User.ts"
 import { s3 } from "@/index.ts";
+import { deleteFile } from "@/utils/delFile.ts";
 
 const router = Router()
 
@@ -60,17 +61,7 @@ router.post("/users/:id/toggle-disable", async (req: Request, res: Response) => 
 
 router.post("/users/:id/delete", async (req: Request, res: Response) => {
     const file = await File.findById(req.params.id)
-    
-    if (file && file.status !== "deleted") {
-        await s3.delete(file.s3!.key).catch(() => {}) // im lazy
-
-        file.status = "deleted"
-        await file.save()
-
-        if (file.owner) {
-            await User.findByIdAndUpdate(file.owner, { $inc: { usedStorage: -file.sizeInBytes } })
-        }
-    }
+    if (file && file.status !== "deleted") await deleteFile(file)
 
     res.redirect("/admin")
 })
