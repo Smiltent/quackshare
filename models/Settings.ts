@@ -7,8 +7,8 @@ const SettingsSchema = new Schema({
     allowUnauthorizedUserUpload: { type: Boolean, default: true },
     allowRegistering: { type: Boolean, default: true },
     registeringInviteOnly: { type: Boolean, default: false },
-    webhookUrl: { type: String, defualt: "" },
-    storageLimit: { type: Number, default: 1000 * 2**30 },
+    webhookUrl: { type: String, defualt: "", trim: true },
+    storageLimit: { type: Number, default: 1000 * 2**30, min: 0 },
 
     // used for limiting how much can be uploaded - even for admins
     maxUploadLimit: { type: Number, default: 2**30, min: 0 },
