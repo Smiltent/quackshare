@@ -12,6 +12,10 @@
     <link rel="stylesheet" href="/public/css/style.css">
 </head>
 <body>
+    <% if (typeof warning !== "undefined" && warning) { %>
+        <div class="warning"><%= warning %></div>
+    <% } %>
+
     <canvas id="bg"></canvas>
     <%- body %>
 

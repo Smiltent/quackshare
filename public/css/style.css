@@ -50,6 +50,12 @@ input:focus {
 .xl { width: 4rem; }
 .xl2 { width: 4.5rem; }
 
+.warning {
+    padding: 6px 16px;
+    background-color: rgb(230, 69, 83); /* catpuchin maroon */
+    color: #fff;
+    text-align: center;
+}
 
 /* main */
 

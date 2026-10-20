@@ -1,11 +1,31 @@
 
 import type { NextFunction, Request, Response } from "express"
 import { getSettings } from "@/utils/settings.ts"
-import getIP from "../utils/ip.ts"
+import User from "@/models/User.ts"
+import getIP from "@/utils/ip.ts"
 
 export default async function root(req: Request, res: Response, next: NextFunction) {
     const ip = getIP(req)
-    res.locals.settings = await getSettings()
+    const settings = await getSettings()
+    res.locals.settings = settings
+
+    if (settings && !req.path.startsWith("/public") && req.session?.userId) {
+        const user = await User.findById(req.session?.userId).lean()
+        
+        if (user) {
+            const limit = user.limits?.maxUploadLimit ?? settings.authenticatedMaxUploadLimit
+
+            if (limit > 0 && user.usedStorage >= limit) {
+                res.locals.warning = `you have reached your account limit (${(user.usedStorage / 2**20).toFixed(0)}MB / ${(limit / 2**20).toFixed(0)}MB)`
+            } else if (user.role === "admin" && settings.maxUploadLimit > 0) {
+                const used = (await User.aggregate([{ $group: { _id: null, total: { $sum: "$usedStorage" } } }]))[0]?.total ?? 0
+
+                if (used >= settings.maxUploadLimit) {
+                    res.locals.warning = `global storage limit passed (${(used / 2**30).toFixed(1)}GB / ${(settings.maxUploadLimit / 2**30).toFixed(0)}GB)`
+                }
+            }
+        }
+    }
 
     res.on("finish", () => {
         console.debug(`${ip} | ${req.method} ${res.statusCode} ${req.originalUrl}`)
