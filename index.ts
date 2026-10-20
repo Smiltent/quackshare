@@ -1,4 +1,5 @@
 
+import { checkStorageAndNotify } from "@/utils/notify.ts"
 import { deleteFile } from "@/utils/delFile.ts"
 import Express from "./src/Express.ts"
 import File from "@/models/File.ts"
@@ -9,14 +10,17 @@ export let s3: S3
 
 async function sweepExpiredFiles() {
 	const exp = await File.find({ status: "active", expiresAt: { $lte: new Date() } })
+	const stale = await File.find({ status: "pending", createdAt: { $lt: new Date(Date.now() - 60 * 60 * 1000) } })
 
-	for (const file of exp) {
-		await deleteFile(file, "expired")
+	for (const file of [...exp, ...stale]) {
+		await deleteFile(file, file.status === "pending" ? "deleted" : "expired")
 	}
 
-	if (exp.length) {
-		console.info(`sweep: expired ${exp.length} file(s)`)
+	if (exp.length || stale.length) {
+		console.info(`expired ${exp.length} file(s), cleaned ${stale.length} abandoned file(s)`)
 	}
+	
+	await checkStorageAndNotify()
 }
 
 async function main() {

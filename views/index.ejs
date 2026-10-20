@@ -57,9 +57,52 @@ const maxUpload = authenticated
 </div>
 
 <script>
-    document.getElementById("file").addEventListener("change", () => {
-        if (document.getElementById("file").files.length) {
-            document.getElementById("uploadForm").submit()
+    const input = document.getElementById("file")
+
+    input.addEventListener("change", async () => {
+        const f = input.files[0]
+        if (!f) return
+
+        const sign = await fetch("/upload/sign", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: f.name, size: f.size, mime: f.type || "application/octet-stream" })
+        })
+
+        if (!sign.ok) {
+            alert((await sign.json()).err ?? "upload rejected")
+            return
         }
+
+        const { uploadUrl, code } = await sign.json()
+        const put = await fetch(uploadUrl, {
+            method: "PUT",
+            headers: { "Content-Type": f.type || "application/octet-stream" },
+            body: f
+        })
+
+        if (!put.ok) {
+            alert("failed to upload to storage")
+            return
+        }
+
+        const done = await fetch("/upload/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+        })
+
+        if (!done.ok) {
+            alert((await done.json()).err ?? "finalize failed")
+            return
+        }
+
+        location.reload()
     })
+
+    // document.getElementById("file").addEventListener("change", () => {
+    //     if (document.getElementById("file").files.length) {
+    //         document.getElementById("uploadForm").submit()
+    //     }
+    // })
 </script>

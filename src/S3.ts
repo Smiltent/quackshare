@@ -1,5 +1,5 @@
 
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3"
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 
 export default class S3 {
@@ -42,6 +42,10 @@ export default class S3 {
         return res
     }
 
+    public newKey(name: string) {
+        return `${Date.now()}-${crypto.randomUUID()}/${name.replace(/[\//]/g, "_")}`
+    }
+
     public async getPresignedUrl(key: string, filename: string, expiresIn: number = 3600) {
         const command = new GetObjectCommand({
             Bucket: this.bucket,
@@ -50,6 +54,20 @@ export default class S3 {
         })
 
         return getSignedUrl(this.client, command, { expiresIn })
+    }
+
+    public async getPresignedPutUrl(key: string, mime: string, expiresIn: number = 3600) {
+        const command = new PutObjectCommand({
+            Bucket: this.bucket,
+            Key: key,
+            ContentType: mime
+        })
+
+        return getSignedUrl(this.client, command, { expiresIn })
+    }
+
+    public async head(key: string) {
+        return this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }))
     }
 
     public async delete(key: string) {
