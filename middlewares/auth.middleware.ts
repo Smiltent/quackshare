@@ -10,7 +10,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
-    if (!req.session?.userId || req.session?.role !== "admin") {
+    if (!req.session?.userId || res.locals.authenticated?.role !== "admin") {
         return res.status(404).send("not found")
     }
     next()
