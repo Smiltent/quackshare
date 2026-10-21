@@ -22,7 +22,7 @@ router.post("/register", async (req: Request, res: Response) => {
     if (settings.registeringInviteOnly) {
         if (!invite) return res.status(400).render("auth/register", { err: "an invite code is required"})
         
-        const valid = await Invite.findOne(
+        const valid = await Invite.findOneAndUpdate(
             { code: invite, $expr: { $lt: ["$used", "$uses"] } },
             { $inc: { used: 1 } }
         )
@@ -91,6 +91,7 @@ router.post("/login", async (req: Request, res: Response) => {
 
 router.post("/logout", (req: Request, res: Response) => {
     req.session.destroy(() => {
+        res.locals.authenticated = {}
         res.redirect("/")
     })
 })
