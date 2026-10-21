@@ -10,13 +10,14 @@ import User from "@/models/User.ts"
 const router = Router()
 
 router.get("/", requireAuth, requireAdmin, async (req: Request, res: Response) => {
-    const [users, files, invites] = await Promise.all([
+    const [users, files, invites, usedStorage] = await Promise.all([
         User.find().sort({ createdAt: -1 }).lean(),
         File.find().populate("owner", "user").sort({ createdAt: -1 }).limit(200).lean(),
-        Invite.find().sort({ _id: -1 }).lean()
+        Invite.find().sort({ _id: -1 }).lean(),
+        User.aggregate([{ $group: { _id: null, total: { $sum: "$usedStorage" } } }]).then(r => r[0]?.total ?? 0)
     ])
 
-    res.render("admin/index", { users, files, invites })
+    res.render("admin/index", { users, files, invites, usedStorage })
 })
 
 
