@@ -27,13 +27,16 @@ router.post("/upload/sign", async (req: Request, res: Response) => {
     }
 
     let maxUploadLimit: number
+    let maxStorageLimit: number
     let maxDays: number
 
     if (user) {
         maxUploadLimit = user.limits?.maxUploadLimit ?? settings.authenticatedMaxUploadLimit
+        maxStorageLimit = user.limits?.maxStorageLimit ?? settings.authenticatedMaxStorageLimit
         maxDays = user.limits?.maxDays ?? settings.authenticatedMaxDays
     } else {
         maxUploadLimit = settings.unauthenticatedMaxUploadLimit
+        maxStorageLimit = Infinity
         maxDays = settings.unauthenticatedMaxDays
     }
 
@@ -43,7 +46,7 @@ router.post("/upload/sign", async (req: Request, res: Response) => {
     if (days < 1) days = 1
     if (days > maxDays) days = maxDays
 
-    if (user && user.usedStorage + size > settings.authenticatedMaxStorageLimit) {
+    if (user && user.usedStorage + size > maxStorageLimit) {
         return res.status(413).json({ err: "account storage limit reached" })
     }
 
@@ -86,8 +89,8 @@ router.post("/upload/complete", async (req: Request, res: Response) => {
         ? user.limits?.maxUploadLimit ?? settings!.authenticatedMaxUploadLimit
         : settings!.unauthenticatedMaxUploadLimit
 
-    const maxStorageLimit = settings!.authenticatedMaxStorageLimit
-    
+    const maxStorageLimit = user?.limits?.maxStorageLimit ?? settings!.authenticatedMaxStorageLimit
+
     if (realSize > maxUploadLimit || (user && user.usedStorage + realSize > maxStorageLimit)) {
         await s3.delete(file.s3!.key).catch(() => {})
         await file.deleteOne()
