@@ -62,24 +62,24 @@ const fmtSize = (b) => !b ? "0 KB"
 
 
 
-        <details>
-            <summary>
-                misc
-            </summary>
+            <details>
+                <summary>
+                    misc
+                </summary>
 
-            <label>
-                <input type="checkbox" name="allowRegistering" <%= settings.allowRegistering ? "checked" : "" %>>
-                allow registering
-            </label>
-            <label>
-                <input type="checkbox" name="registeringInviteOnly" <%= settings.registeringInviteOnly ? "checked" : "" %>>
-                registering invite only
-            </label>
-            <label>
-                <input type="checkbox" name="allowUnauthorizedUserUpload" <%= settings.allowUnauthorizedUserUpload ? "checked" : "" %>>
-                allow anonymous uploads
-            </label>
-        </details>
+                <label>
+                    <input type="checkbox" name="allowRegistering" <%= settings.allowRegistering ? "checked" : "" %>>
+                    allow registering
+                </label>
+                <label>
+                    <input type="checkbox" name="registeringInviteOnly" <%= settings.registeringInviteOnly ? "checked" : "" %>>
+                    registering invite only
+                </label>
+                <label>
+                    <input type="checkbox" name="allowUnauthorizedUserUpload" <%= settings.allowUnauthorizedUserUpload ? "checked" : "" %>>
+                    allow anonymous uploads
+                </label>
+            </details>
 
 
 
