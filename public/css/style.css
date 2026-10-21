@@ -58,7 +58,6 @@ input:focus {
 }
 
 /* main */
-
 #bg {
     position: fixed;
     inset: 0;
@@ -68,7 +67,6 @@ input:focus {
 .container {
     width: 40rem;
     margin: 0 auto;
-    /* margin-top: 5rem; */
 }
 
 #errImg {
@@ -146,6 +144,7 @@ input:focus {
     padding: 0 0.5rem;
 }
 
+/* auth */
 .uploadForm .uploadBtn {
     background-color: var(--primary);
     color: var(--background);
@@ -218,4 +217,175 @@ input:focus {
 .authForm form .error {
     text-align: center;
     color: var(--red);
+}
+
+/* admin */
+.admin {
+    max-width: 48rem;
+    margin-bottom: 10rem;
+}
+
+.admin h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 2.5rem 0 1rem;
+    font-size: 1.25rem;
+    color: var(--primary);
+}
+
+.admin h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--primary);
+}
+
+.admin h3 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--text) 70%, transparent)
+}
+
+.admin .settings {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin .settings label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: color-mix(in srgb, var(--text) 85%, transparent);
+    cursor: pointer;
+}
+
+.admin input[type="number"],
+.admin textarea {
+    width: 6rem;
+    padding: 0.45rem 0.6rem;
+    background-color: var(--background);
+    color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--text) 5%, transparent);
+    border-radius: 6px;
+}
+
+.admin textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    resize: vertical;
+}
+
+.admin input[type="checkbox"] {
+    appearance: none;
+    width: 1.1rem;
+    height: 1.1rem;
+
+    flex-shrink: 0;
+    background-color: var(--background);
+    border: 1px solid color-mix(in srgb, var(--text) 5%, transparent);
+    border-radius: 4px;
+
+    cursor: pointer;
+    display: inline-grid;
+    place-content: center;
+}
+
+.admin input[type="checkbox"]:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.admin input[type="checkbox"]:checked::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: var(--background);
+    clip-path: polygon(14% 44%, 0 60%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.admin .settings details {
+    margin-top: 0.25rem;
+    padding: 0.75rem 1rem;
+    background-color: color-mix(in srgb, var(--text) 5%, var(--background));
+    border-radius: 8px;
+}
+
+.admin .settings details:open summary {
+    padding-bottom: 0.5rem;
+}
+
+.admin button {
+    padding: 0.5rem 1rem;
+    background-color: var(--primary);
+    color: var(--background);
+
+    border-radius: 6px;
+    font-weight: 500;
+    
+    cursor: pointer;
+}
+
+.admin .settings > button {
+    align-self: flex-start;
+    margin-top: 0.75rem;
+}
+
+.admin form[action="/admin/invites"] {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.admin ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem
+}
+
+.admin ul li code {
+    padding: 0.3rem 0.6rem;
+    background-color: color-mix(in srgb, var(--text) 6%, var(--background));
+    border-radius: 5px;
+    font-size: 0.85rem;
+}
+
+.admin table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+
+    background-color: color-mix(in srgb, var(--text) 4%, var(--background));
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.admin th {
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    font-size: 0.75rem;
+
+    color: color-mix(in srgb, var(--text) 55%, transparent);
+    background-color: color-mix(in srgb, var(--text) 5%, var(--background));
+}
+
+.admin td {
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.admin td button {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 50rem) {
+    .admin table {
+        display: block;
+        overflow-x: auto;
+    }
 }

@@ -10,12 +10,15 @@ export default async function root(req: Request, res: Response, next: NextFuncti
 
     res.locals.settings = settings
     res.locals.oidcEnabled = !!process.env.OIDC_ISSUER
+    res.locals.authenticated = undefined
 
     if (settings && !req.path.startsWith("/public") && req.session?.userId) {
         const user = await User.findById(req.session?.userId).lean()
         
         if (user) {
             const limit = user.limits?.maxUploadLimit ?? settings.authenticatedMaxUploadLimit
+
+            res.locals.authenticated = user
 
             if (limit > 0 && user.usedStorage >= limit) {
                 res.locals.warning = `you have reached your account limit (${(user.usedStorage / 2**20).toFixed(0)}MB / ${(limit / 2**20).toFixed(0)}MB)`

@@ -5,112 +5,153 @@
             <a href="/"><%- getIcon("house", "block s1") %> home</a>
         </div>
         <div class="right">
-            <p>admin panel</p>
+            <a href="/settings"><%- getIcon("gear", "block s1") %> settings</a>
+            <form action="/logout" method="POST">
+                <button type="submit"><%- getIcon("right-to-bracket", "block s1") %> logout</button>
+            </form>
+            <p>hello, <%= authenticated.user %></p>
         </div>
     </div>
 
-    <h2>settings</h2>
-    <form action="/admin/settings" method="POST">
-        <label>
-            <input type="checkbox" name="allowRegistering" <%= settings.allowRegistering ? "checked" : "" %>>
-            allow registering
-        </label>
-        <label>
-            <input type="checkbox" name="registeringInviteOnly" <%= settings.registeringInviteOnly ? "checked" : "" %>>
-            registering invite only
-        </label>
-        <label>
-            <input type="checkbox" name="allowUnauthorizedUserUpload" <%= settings.allowUnauthorizedUserUpload ? "checked" : "" %>>
-            allow anonymous uploads
-        </label>
+    <div class="admin">
+        <h2><%- getIcon("chart-simple", "s1") %> statistics</h2>
 
-        <label>
-            oidc group limits (JSON)
-            <textarea name="oidcGroupLimits" rows="3"><%= JSON.stringify(settings.oidcGroupLimits ?? {}) %></textarea>
-        </label>
 
-        <label>
-            <input type="number" min="0" name="storageLimitGB" value="<%= (settings.storageLimit / 2**30).toFixed(0) %>">
-            global storage limit (GB)
-        </label>
-        <label>
-            <input type="number" min="0" name="unauthenticatedMaxUploadLimit" value="<%= (settings.unauthenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
-            anon max upload (MB)
-        </label>
-        <label>
-            <input type="number" min="0" name="unauthenticatedMaxDays" value="<%= (settings.unauthenticatedMaxDays) %>">
-            anon max days
-        </label>
-        <label>
-            <input type="number" min="0" name="authenticatedMaxUploadLimit" value="<%= (settings.authenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
-            user max upload (MB)
-        </label>
-        <label>
-            <input type="number" min="0" name="authenticatedMaxDays" value="<%= (settings.authenticatedMaxDays) %>">
-            user max days
-        </label>
 
-        <button type="submit">save settings</button>
-    </form>
+        <h2><%- getIcon("gear", "s1") %> settings</h2>
+        <form class="settings" action="/admin/settings" method="POST">
+            <details>
+                <summary>
+                    storage
+                </summary>
 
-    <h2>invites</h2>
-    <form action="/admin/invites" method="POST">
-        <input type="number" name="uses" value="1" min="1">
-        <button type="submit">create invite</button>
-    </form>
-    <ul>
-        <% for (const invite of invites) { %>
-            <li><code><%= invite.code %> - <%= invite.used %>/<%= invite.uses%></code> used</li>
-        <% } %>
-    </ul>
+                <label>
+                    <input type="number" min="0" name="storageLimitGB" value="<%= (settings.storageLimit / 2**30).toFixed(0) %>">
+                    global storage limit (GB)
+                </label>
+                <label>
+                    <input type="number" min="0" name="unauthenticatedMaxUploadLimit" value="<%= (settings.unauthenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
+                    anon max upload (MB)
+                </label>
+                <label>
+                    <input type="number" min="0" name="unauthenticatedMaxDays" value="<%= (settings.unauthenticatedMaxDays) %>">
+                    anon max days
+                </label>
+                <label>
+                    <input type="number" min="0" name="authenticatedMaxUploadLimit" value="<%= (settings.authenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
+                    user max upload (MB)
+                </label>
+                <label>
+                    <input type="number" min="0" name="authenticatedMaxDays" value="<%= (settings.authenticatedMaxDays) %>">
+                    user max days
+                </label>
+            </details>
 
-    <h2>users</h2>
-    <table>
-        <tr>
-            <th>user</th>
-            <th>email</th>
-            <th>role</th>
-            <th>storage used</th>
-            <th>status</th>
-        </tr>
 
-        <% for (const user of users) { %> 
+
+        <details>
+            <summary>
+                misc
+            </summary>
+
+            <label>
+                <input type="checkbox" name="allowRegistering" <%= settings.allowRegistering ? "checked" : "" %>>
+                allow registering
+            </label>
+            <label>
+                <input type="checkbox" name="registeringInviteOnly" <%= settings.registeringInviteOnly ? "checked" : "" %>>
+                registering invite only
+            </label>
+            <label>
+                <input type="checkbox" name="allowUnauthorizedUserUpload" <%= settings.allowUnauthorizedUserUpload ? "checked" : "" %>>
+                allow anonymous uploads
+            </label>
+        </details>
+
+
+
+            <% if (typeof oidcEnabled !== "undefined" && oidcEnabled ) { %>
+                <details>
+                    <summary>
+                        oidc group limits (JSON)
+                    </summary>
+                    <textarea name="oidcGroupLimits" id="oidcGroupLimitsId" rows="3"><%= JSON.stringify(settings.oidcGroupLimits ?? {}) %></textarea>
+                </details>
+            <% } %>
+
+            <button type="submit">save settings</button>
+        </form>
+
+
+
+
+        <h2 class="p-top-2"><%- getIcon("user-plus", "s1") %> invites</h2>
+        <form action="/admin/invites" method="POST">
+            <input type="number" name="uses" value="1" min="1">
+            <button type="submit">create invite</button>
+        </form>
+        <ul>
+            <% for (const invite of invites) { %>
+                <li><code><%= invite.code %></code> - <%= invite.used %>/<%= invite.uses%> used</li>
+            <% } %>
+        </ul>
+
+
+
+
+        <h2 class="p-top-2"><%- getIcon("users-gear", "s1") %> users</h2>
+        <table>
             <tr>
-                <td><%= user.user %></td>
-                <td><%= user.email %></td>
-                <td><%= user.role %></td>
-                <td><%= (user.usedStorage / 2**20).toFixed(1) %> MB</td>
-                <td><%= user.disabled ? "disabled" : "active" %></td>
-                <td>
-                    <form action="/admin/users/<%= user._id %>/toggle-disable" method="POST">
-                        <button type="submit"><%= user.disabled ? "enable" : "disable" %></button>
-                    </form>
-                </td>
+                <th>user</th>
+                <th>email</th>
+                <th>role</th>
+                <th>storage used</th>
+                <th>status</th>
+                <th>actions</th>
             </tr>
-        <% } %>
-    </table>
 
-    <h2>files</h2>
-    <table>
-        <tr>
-            <th>name</th>
-            <th>owner</th>
-            <th>size</th>
-            <th>expires</th>
-            <th>status</th>
-        </tr>
-        <% for (const file of files) { %>
+            <% for (const user of users) { %> 
+                <tr>
+                    <td><%= user.user %></td>
+                    <td><%= user.email %></td>
+                    <td><%= user.role %></td>
+                    <td><%= (user.usedStorage / 2**20).toFixed(1) %> MB</td>
+                    <td><%= user.disabled ? "disabled" : "active" %></td>
+                    <td>
+                        <form action="/admin/users/<%= user._id %>/toggle-disable" method="POST">
+                            <button type="submit"><%= user.disabled ? "enable" : "disable" %></button>
+                        </form>
+                    </td>
+                </tr>
+            <% } %>
+        </table>
+
+
+
+
+        <h2 class="p-top-2"><%- getIcon("file", "s1") %> files</h2>
+        <table>
             <tr>
-                <td><a href="/f/<%= file.url %>"><%= file.originalName %></a></td>
-                <td><%= file.owner?.user ?? "anonym" %></td>
-                <td><%= (file.sizeInBytes / 2**20).toFixed(1) %> MB</td>
-                <td><%= file.status %></td>
-                <td>
-                    <% if (file.status !== "deleted") { %>
-                        <form action="/admin/files/<%= file._id %>/delete" method="POST"></form>
-                    <% } %>
-                </td>
+                <th>name</th>
+                <th>owner</th>
+                <th>size</th>
+                <th>expires</th>
+                <th>status</th>
             </tr>
-        <% } %>
-    </table>
+            <% for (const file of files) { %>
+                <tr>
+                    <td><a href="/f/<%= file.url %>"><%= file.originalName %></a></td>
+                    <td><%= file.owner?.user ?? "anonym" %></td>
+                    <td><%= (file.sizeInBytes / 2**20).toFixed(1) %> MB</td>
+                    <td><%= file.status %></td>
+                    <td>
+                        <% if (file.status !== "deleted") { %>
+                            <form action="/admin/files/<%= file._id %>/delete" method="POST"></form>
+                        <% } %>
+                    </td>
+                </tr>
+            <% } %>
+        </table>
+    </div>
+
 </div>

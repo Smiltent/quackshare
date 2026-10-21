@@ -8,7 +8,10 @@ library.add(
     s.faGear, 
     s.faUsersGear,
     s.faHouse,
-    s.faKey
+    s.faKey,
+    s.faUserPlus,
+    s.faFile,
+    s.faChartSimple
 )
 
 export default function getIcon(name: string, extra: string = "") {
