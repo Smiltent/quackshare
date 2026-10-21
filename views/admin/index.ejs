@@ -23,6 +23,11 @@
             <input type="checkbox" name="allowUnauthorizedUserUpload" <%= settings.allowUnauthorizedUserUpload ? "checked" : "" %>>
             allow anonymous uploads
         </label>
+        
+        <label>
+            oidc group limits (JSON)
+            <textarea name="oidcGroupLimits" rows="3"><%= JSON.stringify(settings.oidcGroupLimits ?? {}) %></textarea>
+        </label>
 
         <label>
             <input type="number" min="0" name="unauthMaxMB" value="<%= (settings.unauthenticatedMaxUploadLimit / 2**20).toFixed(0) %>">

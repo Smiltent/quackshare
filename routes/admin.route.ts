@@ -2,11 +2,10 @@
 import { requireAdmin } from "@/middlewares/auth.middleware.ts"
 import { updateSettings } from "@/utils/settings.ts"
 import { Router, Request, Response } from "express"
+import { deleteFile } from "@/utils/delFile.ts"
 import Invite from "@/models/Invite.ts"
 import File from "@/models/File.ts"
 import User from "@/models/User.ts"
-import { s3 } from "@/index.ts";
-import { deleteFile } from "@/utils/delFile.ts";
 
 const router = Router()
 
@@ -27,6 +26,11 @@ router.post("/settings", async (req: Request, res: Response) => {
     const b = req.body
     const numb = (v: unknown, fallback: number) => Math.max(0, parseInt(String(v)) || fallback)
 
+    let oidcGroupLimits = {}
+    try {
+        oidcGroupLimits = JSON.parse(String(b.oidcGroupLimits || "{}"))
+    } catch {}
+
     await updateSettings({
         allowUnauthorizedUserUpload: b.allowUnauthorizedUserUpload === "on",
         allowRegistering: b.allowRegistering === "on",
@@ -34,6 +38,8 @@ router.post("/settings", async (req: Request, res: Response) => {
 
         webhookUrl: b.webhookUrl,
         storageLimit: numb(b.storageLimit, 1000) * 2**20,
+
+        oidcGroupLimits,
 
         unauthenticatedMaxUploadLimit: numb(b.unauthMaxMB, 25) * 2**20,
         unauthenticatedMaxDays: numb(b.authMaxMB, 1024) * 2**20,

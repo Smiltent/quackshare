@@ -3,14 +3,15 @@ import rootMiddleware from "@/middlewares/root.middleware.ts"
 import express, { Request, Response } from "express"
 import expressLayouts from "express-ejs-layouts"
 import MongoStore from "connect-mongo"
+import getIcon from "@/utils/icon.ts"
 import session from "express-session"
 import path from "node:path"
 
 import uploadRoute from "@/routes/file.route.ts"
 import adminRoute from "@/routes/admin.route.ts"
 import rootRoute from "@/routes/root.route.ts"
+import oidcRoute from "@/routes/oidc.route.ts"
 import authRoute from "@/routes/auth.route.ts"
-import getIcon from "@/utils/icon.ts"
 
 export default class Express {
     private app: express.Express
@@ -68,6 +69,7 @@ export default class Express {
 
     private async routes() {
         this.app.use("/", uploadRoute)
+        this.app.use("/", oidcRoute)
         this.app.use("/", authRoute)
         this.app.use("/", rootRoute)
 

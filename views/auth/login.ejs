@@ -15,6 +15,10 @@
             <input type="text" name="auth" placeholder="username // email">
             <input type="password" name="pass" placeholder="password">
 
+            <% if (typeof oidcEnabled !== "undefined" && oidcEnabled ) { %>
+                <a href="/oidc">login with sso</a>
+            <% } %>
+
             <% if (typeof err !== "undefined" && err) { %>
                 <p class="error"><%= err %></p>
             <% } %>

@@ -15,6 +15,9 @@ const UserSchema = new Schema({
         maxDays: { type: Number, default: null, min: 1 },
     },
 
+    oidcSub: { type: String, default: null, index: true },
+    groups: { type: [ String ], default: [] },
+
     usedStorage: { type: Number, default: 0, min: 0 },
     disabled: { type: Boolean, default: false }
 }, { timestamps: true })

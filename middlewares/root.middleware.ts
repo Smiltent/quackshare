@@ -7,7 +7,9 @@ import getIP from "@/utils/ip.ts"
 export default async function root(req: Request, res: Response, next: NextFunction) {
     const ip = getIP(req)
     const settings = await getSettings()
+
     res.locals.settings = settings
+    res.locals.oidcEnabled = !!process.env.OIDC_ISSUER
 
     if (settings && !req.path.startsWith("/public") && req.session?.userId) {
         const user = await User.findById(req.session?.userId).lean()

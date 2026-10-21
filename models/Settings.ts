@@ -9,8 +9,9 @@ const SettingsSchema = new Schema({
     registeringInviteOnly: { type: Boolean, default: false },
     webhookUrl: { type: String, defualt: "", trim: true },
     storageLimit: { type: Number, default: 1000 * 2**30, min: 0 },
+    oidcGroupLimits: { type: Schema.Types.Mixed, default: {} },
 
-    // used for limiting how much can be uploaded - even for admins
+    // used for limiting how much can be uploaded MAXIMUM - even for admins
     maxUploadLimit: { type: Number, default: 2**30, min: 0 },
 
     // default - 200MB & 7d
@@ -20,7 +21,6 @@ const SettingsSchema = new Schema({
     // default - 1GB & 30d
     authenticatedMaxUploadLimit: { type: Number, default: 2**30, min: 0 },
     authenticatedMaxDays: { type: Number, default: 30, min: 0 }
-
 }, { timestamps: true })
 
 export type SettingsData = InferSchemaType<typeof SettingsSchema>
