@@ -22,7 +22,7 @@ router.get("/", requireAdmin, async (req: Request, res: Response) => {
 
 
 
-router.post("/settings", async (req: Request, res: Response) => {
+router.post("/settings", requireAdmin, async (req: Request, res: Response) => {
     const b = req.body
     const numb = (v: unknown, fallback: number) => Math.max(0, parseInt(String(v)) || fallback)
 
@@ -50,14 +50,14 @@ router.post("/settings", async (req: Request, res: Response) => {
     res.redirect("/admin")
 })
 
-router.post("/invites", async (req: Request, res: Response) => {
+router.post("/invites", requireAdmin, async (req: Request, res: Response) => {
     const uses = Math.max(1, parseInt(String(req.body.uses)) || 1)
     await Invite.create({ owner: req.session.userId, uses })
 
     res.redirect("/admin")
 })
 
-router.post("/users/:id/toggle-disable", async (req: Request, res: Response) => {
+router.post("/users/:id/toggle-disable", requireAdmin, async (req: Request, res: Response) => {
     const target = await User.findById(req.params.id)
 
     if (target && target._id.toString() !== req.session.userId) {
@@ -68,7 +68,7 @@ router.post("/users/:id/toggle-disable", async (req: Request, res: Response) => 
     res.redirect("/admin")
 })
 
-router.post("/users/:id/delete", async (req: Request, res: Response) => {
+router.post("/users/:id/delete", requireAdmin, async (req: Request, res: Response) => {
     const file = await File.findById(req.params.id)
     if (file && file.status !== "deleted") await deleteFile(file)
 

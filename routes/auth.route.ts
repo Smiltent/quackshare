@@ -16,7 +16,6 @@ router.post("/register", async (req: Request, res: Response) => {
 
     const settings = await getSettings()
     if (!settings) return res.status(500).render("auth/register", { err: "unable to load settings" })
-    
     if (!settings.allowRegistering) return res.status(400).render("auth/register", { err: "registering is currently disabled" })
 
     if (settings.registeringInviteOnly) {
