@@ -1,0 +1,95 @@
+
+<% 
+const maxUpload = authenticated.limits?.maxUploadLimit ?? settings.authenticatedMaxUploadLimit
+const maxStorage = authenticated.limits?.maxStorageLimit ?? settings.authenticatedMaxStorageLimit
+const maxDays = authenticated.limits?.maxDays ?? settings.authenticatedMaxDays
+
+const fmtSize = (b) => !b ? "0 KB"
+    : b >= 2**30 ? (b / 2**30).toFixed(2) + " GB"
+    : b >= 2**20 ? (b / 2**20).toFixed(1) + " MB"
+    : Math.max(1, Math.round(b / 2**10)) + " KB"
+%>
+
+<div class="container">
+    <div class="header">
+        <div class="left">
+            <a href="/"><%- getIcon("house", "block s1") %> home</a>
+        </div>
+        <div class="right">
+            <a href="/settings"><%- getIcon("gear", "block s1") %> settings</a>
+            <form action="/logout" method="POST">
+                <button type="submit"><%- getIcon("right-to-bracket", "block s1") %> logout</button>
+            </form>
+            <p>hello, <%= authenticated.user %></p>
+        </div>
+    </div>
+
+    <div class="admin">
+        <% if (typeof err !== "undefined" && err) { %>
+            <p><%= err %></p>
+        <% } %>
+        <% if (typeof msg !== "undefined" && msg) { %>
+            <p><%= msg %></p>
+        <% } %>
+
+
+        <h2><%- getIcon("chart-simple", "s1") %> your limits</h2>
+        <progress style="width: 100%" value="<%= authenticated.usedStorage %>" max="<%= maxStorage || authenticated.usedStorage %>"></progress>
+        <p><%= fmtSize(authenticated.usedStorage) %> / <%= maxStorage ? fmtSize(maxStorage) : "unlimited" %> storage used</p>
+        <p>max upload size: <%= fmtSize(maxUpload) %> - max retention: <%= maxDays %> days</p>
+
+
+
+        <h2 class="p-top-2"><%- getIcon("key", "s1") %> account</h2>
+        <form action="/account/details" method="POST">
+            <label>
+                <input type="text" name="username" value="<%= authenticated.user %>" placeholder="<%= authenticated.user %>" required>
+                username
+            </label>
+            <label>
+                <input type="email" name="email" value="<%= authenticated.email %>" placeholder="<%= authenticated.email %>" required>
+                email
+            </label>
+            <button type="submit">change details</button>
+        </form>
+
+        <form action="/account/password" method="POST">
+            <label>
+                <input type="password" name="current" required>
+                current password
+            </label>
+            <label>
+                <input type="password" name="newPass" required>
+                new password
+            </label>
+            <button type="submit">change password</button>
+        </form>
+
+
+
+        <h2 class="p-top-2"><%- getIcon("file", "s1") %> files</h2>
+        <table>
+            <tr>
+                <th>name</th>
+                <th>size</th>
+                <th>expires</th>
+            </tr>
+            <% for (const file of files) { %>
+                <tr>
+                    <td><a href="/f/<%= file.url %>"><%= file.originalName %></a></td>
+                    <td><%= (file.sizeInBytes / 2**20).toFixed(1) %> MB</td>
+                    <td><%= new Date(file.expiresAt).toLocaleDateString() %></td>
+                </tr>
+            <% } %>
+        </table>
+
+        <h2 class="p-top-2"><%- getIcon("trash", "s1") %> danger zone</h2>
+        <form action="/account/delete" method="POST" onsubmit="return confirm('delete your account and all your files? this cannot be undone')">
+            <label>
+                <input type="password" name="pass" required>
+                confirm with your password
+            </label>
+            <button type="submit">delete account</button>
+        </form>
+    </div>
+</div>

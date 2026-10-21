@@ -1,8 +1,8 @@
 
+import { requireAuth } from "@/middlewares/auth.middleware.ts"
 import { Router, Request, Response } from "express"
 import File from "@/models/File.ts"
 import User from "@/models/User.ts"
-import { requireAuth } from "@/middlewares/auth.middleware.ts";
 
 const router = Router()
 
@@ -15,9 +15,12 @@ router.get("/", async (req: Request, res: Response) => {
 })
 
 router.get("/settings", requireAuth, async (req: Request, res: Response) => {
-    const files = await File.find({ owner: req.session?.userId, status: "active", expiresAt: { $gt: new Date() } }).sort({ createdAt: -1 }).lean()
+    const [files, usedStorage] = await Promise.all([
+        File.find({ owner: req.session?.userId, status: "active", expiresAt: { $gt: new Date() } }).sort({ createdAt: -1 }).lean(),
+        User.aggregate([{ $group: { _id: null, total: { $sum: "$usedStorage" } } }]).then(r => r[0]?.total ?? 0)
+    ])
 
-    res.render("settings", { files })
+    res.render("settings", { files, usedStorage, err: req.query.err, msg: req.query.msg })
 })
 
 export default router
