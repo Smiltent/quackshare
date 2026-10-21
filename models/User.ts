@@ -12,6 +12,7 @@ const UserSchema = new Schema({
 
     limits: {
         maxUploadLimit: { type: Number, default: null, min: 0 },
+        maxStorageLimit: { type: Number, default: null, min: 0 },
         maxDays: { type: Number, default: null, min: 1 },
     },
 

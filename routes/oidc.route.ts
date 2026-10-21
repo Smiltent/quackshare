@@ -12,14 +12,18 @@ const redirectUri = () => `${process.env.BASE_URL ?? "http://localhost:3000"}/oi
 function limitsFor(map: any, groups: string[]) {
     if (!map || typeof map !== "object") return null
 
-    let out: { maxUploadLimit: number | null, maxDays: number | null } | null = null
+    let out: { maxUploadLimit: number | null, maxStorageLimit: number | null, maxDays: number | null } | null = null
     for (const group of groups) {
         const l = map[group]
         if (!l) continue
 
-        out ??= { maxUploadLimit: null, maxDays: null }
+        out ??= { maxUploadLimit: null, maxStorageLimit: null, maxDays: null }
         if (l.maxUploadLimit && (!out.maxUploadLimit || l.maxUploadLimit > out.maxUploadLimit)) {
             out.maxUploadLimit = l.maxUploadLimit
+        }
+
+        if (l.maxStorageLimit && (!out.maxStorageLimit || l.maxStorageLimit > out.maxStorageLimit)) {
+            out.maxStorageLimit = l.maxStorageLimit
         }
 
         if (l.maxDays && (!out.maxDays || l.maxDays > out.maxDays)) {
