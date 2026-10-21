@@ -43,6 +43,10 @@ router.post("/upload/sign", async (req: Request, res: Response) => {
     if (days < 1) days = 1
     if (days > maxDays) days = maxDays
 
+    if (user && user.usedStorage + size > maxUploadLimit) {
+        return res.status(413).json({ err: "account storage limit reached" })
+    }
+
     const key = s3.newKey(String(name))
 
     const file = await File.create({

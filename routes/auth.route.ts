@@ -6,6 +6,7 @@ import User from "@/models/User.ts"
 import bcrypt from "bcrypt"
 
 const router = Router()
+const slowDown = () => new Promise(r => setTimeout(r, 1000))
 
 router.get("/register",  (_req: Request, res: Response) => {
     res.render("auth/register")
@@ -21,11 +22,12 @@ router.post("/register", async (req: Request, res: Response) => {
     if (settings.registeringInviteOnly) {
         if (!invite) return res.status(400).render("auth/register", { err: "an invite code is required"})
         
-        const valid = await Invite.findOne({ code: invite })
-        if (!valid || valid.used >= valid.uses) return res.status(400).render("auth/register", { err: "invalid or fully used invite code" })
-
-        await Invite.findByIdAndUpdate(valid._id, { $inc: { used: 1 } })
-        req.body._inviteOwner = invite.owner
+        const valid = await Invite.findOne(
+            { code: invite, $expr: { $lt: ["$used", "$uses"] } },
+            { $inc: { used: 1 } }
+        )
+        if (!valid) return res.status(400).render("auth/register", { err: "invalid or fully used invite code" })
+        req.body._inviteOwner = valid.owner
     }
 
     if (!user || !email || !pass) return res.status(400).render("auth/register", { err: "username, email and password are required" })
@@ -69,10 +71,17 @@ router.post("/login", async (req: Request, res: Response) => {
             { email: auth }
         ]
     })
-    if (!found) return res.status(401).render("auth/login", { err: "invalid credentials" })
+
+    if (!found) {
+        await slowDown()
+        return res.status(401).render("auth/login", { err: "invalid credentials" })
+    }
 
     const valid = await bcrypt.compare(pass, found.pass)
-    if (!valid) return res.status(401).render("auth/login", { err: "invalid credentials" })
+    if (!valid) {
+        await slowDown()
+        return res.status(401).render("auth/login", { err: "invalid credentials" })
+    } 
 
     req.session.userId = found._id.toString()
     req.session.role = found.role

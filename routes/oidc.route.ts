@@ -85,7 +85,7 @@ router.get("/oidc/callback", async (req: Request, res: Response) => {
         const isFirst = (await User.estimatedDocumentCount()) === 0
 
         user = await User.create({
-            user: await uniqueUser(String(claims.preffered_username || email.split("@")[0])),
+            user: await uniqueUser(String(claims.preferred_username || email.split("@")[0])),
             email,
             groups,
             pass: crypto.randomUUID(),

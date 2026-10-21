@@ -22,7 +22,7 @@ export default class Mongo {
             console.info("Connected to Database!")
         } catch (_err) {
             console.error("Failed to connect to Database, exiting...")
-            process.exit(0)
+            process.exit(1)
         }
     }
 }

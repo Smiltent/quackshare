@@ -23,26 +23,30 @@
             <input type="checkbox" name="allowUnauthorizedUserUpload" <%= settings.allowUnauthorizedUserUpload ? "checked" : "" %>>
             allow anonymous uploads
         </label>
-        
+
         <label>
             oidc group limits (JSON)
             <textarea name="oidcGroupLimits" rows="3"><%= JSON.stringify(settings.oidcGroupLimits ?? {}) %></textarea>
         </label>
 
         <label>
-            <input type="number" min="0" name="unauthMaxMB" value="<%= (settings.unauthenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
+            <input type="number" min="0" name="storageLimitGB" value="<%= (settings.storageLimit / 2**30).toFixed(0) %>">
+            global storage limit (GB)
+        </label>
+        <label>
+            <input type="number" min="0" name="unauthenticatedMaxUploadLimit" value="<%= (settings.unauthenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
             anon max upload (MB)
         </label>
         <label>
-            <input type="number" min="0" name="unauthMaxDays" value="<%= (settings.unauthenticatedMaxDays) %>">
+            <input type="number" min="0" name="unauthenticatedMaxDays" value="<%= (settings.unauthenticatedMaxDays) %>">
             anon max days
         </label>
         <label>
-            <input type="number" min="0" name="authMaxMB" value="<%= (settings.authenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
+            <input type="number" min="0" name="authenticatedMaxUploadLimit" value="<%= (settings.authenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
             user max upload (MB)
         </label>
         <label>
-            <input type="number" min="0" name="authMaxDays" value="<%= (settings.authenticatedMaxDays) %>">
+            <input type="number" min="0" name="authenticatedMaxDays" value="<%= (settings.authenticatedMaxDays) %>">
             user max days
         </label>
 
@@ -78,7 +82,7 @@
                 <td><%= (user.usedStorage / 2**20).toFixed(1) %> MB</td>
                 <td><%= user.disabled ? "disabled" : "active" %></td>
                 <td>
-                    <form action="/admin/users/<%= user._id %>/toggle-disable">
+                    <form action="/admin/users/<%= user._id %>/toggle-disable" method="POST">
                         <button type="submit"><%= user.disabled ? "enable" : "disable" %></button>
                     </form>
                 </td>

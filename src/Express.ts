@@ -34,7 +34,7 @@ export default class Express {
             express.static(path.join(import.meta.dirname!, "..", "public"), {
                 etag: process.env.NODE_ENV !== "dev",
                 lastModified: process.env.NODE_ENV !== "dev",
-                maxAge: process.env.NODE_ENV !== "dev" ? 0 : '60s'
+                maxAge: process.env.NODE_ENV !== "dev" ? '60s' : 0
             })
         )
     }
