@@ -1,4 +1,11 @@
 
+<% 
+const fmtSize = (b) => !b ? "0 KB"
+    : b >= 2**30 ? (b / 2**30).toFixed(2) + " GB"
+    : b >= 2**20 ? (b / 2**20).toFixed(1) + " MB"
+    : Math.max(1, Math.round(b / 2**10)) + " KB"
+%>
+
 <div class="container">
     <div class="header">
         <div class="left">
@@ -10,7 +17,7 @@
     <div class="titleHeader">
         <h1><%= file.originalName %></h1>
         <p>
-            <%= (file.sizeInBytes / 2**20).toFixed(1) %> MB
+            <%= fmtSize(file.sizeInBytes) %>
             expires <%= new Date(file.expiresAt).toLocaleString() %>
         </p>
     </div>

@@ -32,7 +32,7 @@ const fmtSize = (b) => !b ? "0 KB"
 
     <div class="titleHeader">
         <h1>quackshare</h1>
-        <p>Uploads up to <span class="primary-bg"><%= (maxUpload / 1024 / 1024).toFixed(0) %>MB</span> are allowed!</p>
+        <p>Uploads up to <span class="primary-bg"><%= fmtSize(maxUpload) %></span> are allowed!</p>
     </div>
 
     <div class="upload">

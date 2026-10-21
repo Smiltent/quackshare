@@ -1,4 +1,11 @@
 
+<% 
+const fmtSize = (b) => !b ? "0 KB"
+    : b >= 2**30 ? (b / 2**30).toFixed(2) + " GB"
+    : b >= 2**20 ? (b / 2**20).toFixed(1) + " MB"
+    : Math.max(1, Math.round(b / 2**10)) + " KB"
+%>
+
 <div class="container">
     <div class="header">
         <div class="left">
@@ -16,7 +23,7 @@
     <div class="admin">
         <h2><%- getIcon("chart-simple", "s1") %> statistics</h2>
         <progress style="width: 100%" value="<%= usedStorage %>" max="<%= settings.storageLimit || usedStorage %>"></progress>
-        <p><%= (usedStorage / 2**30).toFixed(1) %>GB / <%= (settings.storageLimit / 2**30).toFixed(0) %>GB used globally</p>
+        <p><%= fmtSize(usedStorage) %> / <%= (settings.storageLimit / 2**30).toFixed(0) %>GB used</p>
 
 
 
@@ -121,7 +128,7 @@
                     <td><%= user.user %></td>
                     <td><%= user.email %></td>
                     <td><%= user.role %></td>
-                    <td><%= (user.usedStorage / 2**20).toFixed(1) %> MB</td>
+                    <td><%= fmtSize(user.usedStorage) %></td>
                     <td><%= user.disabled ? "disabled" : "active" %></td>
                     <td>
                         <form action="/admin/users/<%= user._id %>/toggle-disable" method="POST">
@@ -148,7 +155,7 @@
                 <tr>
                     <td><a href="/f/<%= file.url %>"><%= file.originalName %></a></td>
                     <td><%= file.owner?.user ?? "? anon" %></td>
-                    <td><%= (file.sizeInBytes / 2**20).toFixed(1) %> MB</td>
+                    <td><%= fmtSize(file.sizeInBytes) %></td>
                     <td><%= file.status %></td>
                     <td>
                         <% if (file.status !== "deleted") { %>
