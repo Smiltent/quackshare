@@ -37,14 +37,14 @@ router.post("/settings", requireAdmin, async (req: Request, res: Response) => {
         registeringInviteOnly: b.registeringInviteOnly === "on",
 
         webhookUrl: b.webhookUrl,
-        storageLimit: numb(b.storageLimit, 1000) * 2**20,
+        storageLimit: numb(b.storageLimitGB, 1000) * 2**30,
 
         oidcGroupLimits,
 
-        unauthenticatedMaxUploadLimit: numb(b.unauthMaxMB, 25) * 2**20,
-        unauthenticatedMaxDays: numb(b.authMaxMB, 1024) * 2**20,
-        authenticatedMaxUploadLimit: numb(b.unauthMaxDays, 7),
-        authenticatedMaxDays: numb(b.authMaxDays, 30)
+        unauthenticatedMaxUploadLimit: numb(b.unauthenticatedMaxUploadLimit, 25) * 2**20,
+        unauthenticatedMaxDays: numb(b.unauthenticatedMaxDays, 7),
+        authenticatedMaxUploadLimit: numb(b.authenticatedMaxUploadLimit, 1024) * 2**20,
+        authenticatedMaxDays: numb(b.authenticatedMaxDays, 30)
     })
 
     res.redirect("/admin")
@@ -68,7 +68,7 @@ router.post("/users/:id/toggle-disable", requireAdmin, async (req: Request, res:
     res.redirect("/admin")
 })
 
-router.post("/users/:id/delete", requireAdmin, async (req: Request, res: Response) => {
+router.post("/files/:id/delete", requireAdmin, async (req: Request, res: Response) => {
     const file = await File.findById(req.params.id)
     if (file && file.status !== "deleted") await deleteFile(file)
 

@@ -11,9 +11,6 @@ const SettingsSchema = new Schema({
     storageLimit: { type: Number, default: 1000 * 2**30, min: 0 },
     oidcGroupLimits: { type: Schema.Types.Mixed, default: {} },
 
-    // used for limiting how much can be uploaded MAXIMUM - even for admins
-    maxUploadLimit: { type: Number, default: 2**30, min: 0 },
-
     // default - 200MB & 7d
     unauthenticatedMaxUploadLimit: { type: Number, default: (25 * 2**23), min: 0 },
     unauthenticatedMaxDays: { type: Number, default: 7, min: 0 },

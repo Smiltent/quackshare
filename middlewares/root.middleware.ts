@@ -19,11 +19,11 @@ export default async function root(req: Request, res: Response, next: NextFuncti
 
             if (limit > 0 && user.usedStorage >= limit) {
                 res.locals.warning = `you have reached your account limit (${(user.usedStorage / 2**20).toFixed(0)}MB / ${(limit / 2**20).toFixed(0)}MB)`
-            } else if (user.role === "admin" && settings.maxUploadLimit > 0) {
+            } else if (user.role === "admin" && settings.storageLimit > 0) {
                 const used = (await User.aggregate([{ $group: { _id: null, total: { $sum: "$usedStorage" } } }]))[0]?.total ?? 0
 
-                if (used >= settings.maxUploadLimit) {
-                    res.locals.warning = `global storage limit passed (${(used / 2**30).toFixed(1)}GB / ${(settings.maxUploadLimit / 2**30).toFixed(0)}GB)`
+                if (used >= settings.storageLimit) {
+                    res.locals.warning = `global storage limit passed (${(used / 2**30).toFixed(1)}GB / ${(settings.storageLimit / 2**30).toFixed(0)}GB)`
                 }
             }
         }
