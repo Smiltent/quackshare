@@ -141,7 +141,7 @@
             <% for (const file of files) { %>
                 <tr>
                     <td><a href="/f/<%= file.url %>"><%= file.originalName %></a></td>
-                    <td><%= file.owner?.user ?? "anonym" %></td>
+                    <td><%= file.owner?.user ?? "? anon" %></td>
                     <td><%= (file.sizeInBytes / 2**20).toFixed(1) %> MB</td>
                     <td><%= file.status %></td>
                     <td>
