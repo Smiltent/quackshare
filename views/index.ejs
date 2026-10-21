@@ -2,6 +2,11 @@
 const maxUpload = authenticated 
     ? (authenticated.limits?.maxUploadLimit ?? settings.authenticatedMaxUploadLimit) 
     : settings.unauthenticatedMaxUploadLimit
+
+const fmtSize = (b) => !b ? "0 KB"
+    : b >= 2**30 ? (b / 2**30).toFixed(2) + " GB"
+    : b >= 2**20 ? (b / 2**20).toFixed(1) + " MB"
+    : Math.max(1, Math.round(b / 2**10)) + " KB"
 %>
 
 <div class="container">
@@ -32,10 +37,16 @@ const maxUpload = authenticated
 
     <div class="upload">
         <% if (authenticated || settings.allowUnauthorizedUserUpload) { %>
-            <form class="uploadForm" id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+            <div class="uploadForm">
                 <label for="file" class="uploadBtn">Choose a file</label>
                 <input type="file" name="file" id="file" required hidden>
-            </form>
+            </div>
+
+            <div class="uploadProgress" id="uploadProgress" hidden>
+                <p id="uploadName"></p>
+                <progress id="uploadBar" value="0" max="100"></progress>
+                <p id="uploadStats"></p>
+            </div>
         <% } else { %>
             <p>You must be <a href="/login">authenticated</a> to upload!</p>
         <% } %>
@@ -47,7 +58,7 @@ const maxUpload = authenticated
                 <% for (const file of files) { %>
                     <li>
                         <a href="/f/<%= file.url %>"><%= file.originalName %></a>
-                        <span>expires <%= new Date(file.expiresAt).toLocaleString() %></span>
+                        <span><%= fmtSize(file.sizeInBytes) %> - expires <%= new Date(file.expiresAt).toLocaleDateString() %></span>
                     </li>
                 <% } %>
             </ul>
@@ -58,7 +69,29 @@ const maxUpload = authenticated
 
 <script>
     const input = document.getElementById("file")
+    
+    const prog = document.getElementById("uploadProgress")
+    const bar = document.getElementById("uploadBar")
+    const stats = document.getElementById("uploadStats")
+    const nameEl = document.getElementById("uploadName")
 
+    const fmt = (b) => b >= 2**30 ? (b / 2**30).toFixed(2) + " GB"
+        : b >= 2**20 ? (b / 2**20).toFixed(1) + " MB"
+        : Math.max(1, b / 2**10).toFixed(0) + " KB"
+
+    const putWithProgress = (url, file, onprogress) => new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest()
+
+        xhr.open("PUT", url)
+        xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream")
+
+        xhr.upload.onprogress = (e) => e.lengthComputable && onprogress(e.loaded, e.total)
+        xhr.onload = () => xhr.status < 300 ? resolve() : reject(new Error("failed to upload to storage"))
+        xhr.onerror = () => reject(new Error("failed to upload to storage"))
+
+        xhr.send(file)
+    })
+    
     input.addEventListener("change", async () => {
         const f = input.files[0]
         if (!f) return
@@ -75,14 +108,20 @@ const maxUpload = authenticated
         }
 
         const { uploadUrl, code } = await sign.json()
-        const put = await fetch(uploadUrl, {
-            method: "PUT",
-            headers: { "Content-Type": f.type || "application/octet-stream" },
-            body: f
-        })
 
-        if (!put.ok) {
-            alert("failed to upload to storage")
+        nameEl.textContent = f.name
+        prog.hidden = false
+
+        const start = performance.now()
+        try {
+            await putWithProgress(uploadUrl, f, (loaded, total) => {
+                const speed = loaded / ((performance.now() - start) / 1000)
+                bar.value = loaded / total * 100
+                stats.textContent = `${fmt(loaded)} / ${fmt(total)} - ${fmt(speed)}/s`
+            })
+        } catch (e) {
+            alert(e.message)
+            prog.hidden = true
             return
         }
 
@@ -99,10 +138,4 @@ const maxUpload = authenticated
 
         location.reload()
     })
-
-    // document.getElementById("file").addEventListener("change", () => {
-    //     if (document.getElementById("file").files.length) {
-    //         document.getElementById("uploadForm").submit()
-    //     }
-    // })
 </script>

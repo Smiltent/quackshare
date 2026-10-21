@@ -33,15 +33,19 @@
                 </label>
                 <label>
                     <input type="number" min="0" name="unauthenticatedMaxUploadLimit" value="<%= (settings.unauthenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
-                    anon max upload (MB)
+                    anon max upload limit (MB)
                 </label>
                 <label>
                     <input type="number" min="0" name="unauthenticatedMaxDays" value="<%= (settings.unauthenticatedMaxDays) %>">
                     anon max days
                 </label>
                 <label>
+                    <input type="number" min="0" name="authenticatedMaxStorageLimit" value="<%= (settings.authenticatedMaxStorageLimit / 2**20).toFixed(0) %>">
+                    user max storage limit (MB)
+                </label>
+                <label>
                     <input type="number" min="0" name="authenticatedMaxUploadLimit" value="<%= (settings.authenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
-                    user max upload (MB)
+                    user max upload limit (MB)
                 </label>
                 <label>
                     <input type="number" min="0" name="authenticatedMaxDays" value="<%= (settings.authenticatedMaxDays) %>">

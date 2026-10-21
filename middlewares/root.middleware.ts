@@ -16,7 +16,7 @@ export default async function root(req: Request, res: Response, next: NextFuncti
         const user = await User.findById(req.session?.userId).lean()
         
         if (user) {
-            const limit = user.limits?.maxUploadLimit ?? settings.authenticatedMaxUploadLimit
+            const limit = settings.authenticatedMaxStorageLimit
 
             res.locals.authenticated = user
 

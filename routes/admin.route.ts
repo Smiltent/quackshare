@@ -44,6 +44,7 @@ router.post("/settings", requireAuth, requireAdmin, async (req: Request, res: Re
 
         unauthenticatedMaxUploadLimit: numb(b.unauthenticatedMaxUploadLimit, 25) * 2**20,
         unauthenticatedMaxDays: numb(b.unauthenticatedMaxDays, 7),
+        authenticatedMaxStorageLimit: numb(b.authenticatedMaxStorageLimit, 25) * 2**20,
         authenticatedMaxUploadLimit: numb(b.authenticatedMaxUploadLimit, 1024) * 2**20,
         authenticatedMaxDays: numb(b.authenticatedMaxDays, 30)
     })

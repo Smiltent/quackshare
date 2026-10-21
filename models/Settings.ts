@@ -16,6 +16,7 @@ const SettingsSchema = new Schema({
     unauthenticatedMaxDays: { type: Number, default: 7, min: 0 },
 
     // default - 1GB & 30d
+    authenticatedMaxStorageLimit: { type: Number, default: 2**30, min: 0 },
     authenticatedMaxUploadLimit: { type: Number, default: 2**30, min: 0 },
     authenticatedMaxDays: { type: Number, default: 30, min: 0 }
 }, { timestamps: true })
