@@ -2,8 +2,10 @@
 import type { Request } from "express"
 
 export default function getIP(req: Request) {
-    if (req.headers["cf-connecting-ip"]) return req.headers["cf-connecting-ip"] // cloudflare
-    if (req.headers["x-real-ip"]) return req.headers["x-real-ip"]
+    if (process.env.TRUST_PROXY === "true") {
+        if (req.headers["cf-connecting-ip"]) return req.headers["cf-connecting-ip"] // cloudflare
+        if (req.headers["x-real-ip"]) return req.headers["x-real-ip"]
+    }
 
     return req.ip
 }
