@@ -1,4 +1,5 @@
 
+import { getUsedStorage } from "@/utils/storage.ts"
 import { Router, Request, Response } from "express"
 import { getSettings } from "@/utils/settings.ts"
 import { createHash } from "node:crypto"
@@ -107,14 +108,17 @@ router.post("/upload/complete", async (req: Request, res: Response) => {
     const realSize = head.ContentLength ?? 0
 
     const settings = await getSettings()
+    if (!settings) return res.status(500).json({ err: "unable to load settings" })
+
     const user = file.owner ? await User.findById(file.owner) : null
     const maxUploadLimit = user
-        ? user.limits?.maxUploadLimit ?? settings!.authenticatedMaxUploadLimit
-        : settings!.unauthenticatedMaxUploadLimit
+        ? user.limits?.maxUploadLimit ?? settings.authenticatedMaxUploadLimit
+        : settings.unauthenticatedMaxUploadLimit
 
-    const maxStorageLimit = user?.limits?.maxStorageLimit ?? settings!.authenticatedMaxStorageLimit
+    const maxStorageLimit = user?.limits?.maxStorageLimit ?? settings.authenticatedMaxStorageLimit
+    const globalFull = settings.storageLimit > 0 && (await getUsedStorage()) + realSize > settings.storageLimit
 
-    if (realSize > maxUploadLimit || (user && user.usedStorage + realSize > maxStorageLimit)) {
+    if (realSize > maxUploadLimit || globalFull || (user && user.usedStorage + realSize > maxStorageLimit)) {
         await s3.delete(file.s3!.key).catch(() => {})
         await file.deleteOne()
         
@@ -146,13 +150,18 @@ router.post("/upload/complete", async (req: Request, res: Response) => {
 router.get("/f/:code", async (req: Request, res: Response) => {
     const file = await File.findOne({ url: req.params.code })
 
-    if (!file || !file.s3 || file.status !== "active" || file.expiresAt <= new Date()) return res.status(404).send("file not found or has expired")
-    if (file.maxDownloads != null && file.downloadCount >= file.maxDownloads) return res.status(410).send("download limit reached")
+    if (!file || !file.s3 || file.status !== "active" || file.expiresAt <= new Date()) 
+        return res.status(404).send("file not found or has expired")
+
+    if (file.maxDownloads != null && file.downloadCount >= file.maxDownloads) 
+        return res.status(410).send("download limit reached")
 
     const ua = (req.headers["user-agent"] || "").toLowerCase()
     const isCLI = ua.startsWith("curl") || ua.startsWith("wget")
 
     if (file.password && !req.session[`pw_${file.url}`]) {
+        // smil as of 27th of december here... what the fuck is this? i dont know if AI did this or I did this
+        // if this was AI, then what the fuck did I prompt it with
         if (isCLI) return res.status(401).send("password required: POST /f/<code>/unlock with a cookie jar first ;p")
 
         return res.render("download", { file, locked: true, pwError: null })
@@ -181,9 +190,14 @@ router.get("/f/:code", async (req: Request, res: Response) => {
 router.get("/f/:code/dl", async (req: Request, res: Response) => {
     const file = await File.findOne({ url: req.params.code, status: "active" })
 
-    if (!file || !file.s3 || file.expiresAt <= new Date()) return res.status(404).send("file not found our has expired")
-    if (file.maxDownloads != null && file.downloadCount >= file.maxDownloads) return res.status(410).send("download limit reached")
-    if (file.password && !req.session[`pw_${file.url}`]) return res.status(401).send("password required")
+    if (!file || !file.s3 || file.expiresAt <= new Date()) 
+        return res.status(404).send("file not found our has expired")
+
+    if (file.maxDownloads != null && file.downloadCount >= file.maxDownloads) 
+        return res.status(410).send("download limit reached")
+
+    if (file.password && !req.session[`pw_${file.url}`]) 
+        return res.status(401).send("password required")
 
     file.downloadCount++
     await file.save()

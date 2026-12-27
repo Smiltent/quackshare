@@ -45,6 +45,7 @@ const fmtSize = (b) => !b ? "0 KB"
                     <summary>extra settings</summary>
                     <input type="password" id="filePassword" placeholder="password (optional)">
                     <input type="number" id="fileMaxDownloads" min="1" placeholder="max downloads (optional)">
+                    <input type="number" id="fileDays" min="1" placeholder="days until expiry (optional)">
                 </details>
             </div>
 
@@ -110,7 +111,8 @@ const fmtSize = (b) => !b ? "0 KB"
                 size: f.size, 
                 mime: f.type || "application/octet-stream",
                 password: document.getElementById("filePassword").value || null,
-                maxDownloads: document.getElementById("fileMaxDownloads").value || null 
+                maxDownloads: document.getElementById("fileMaxDownloads").value || null ,
+                days: docment.getElementById("fileDays").value || null
             })
         })
 

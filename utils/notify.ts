@@ -1,6 +1,7 @@
 
 import { getSettings } from "@/utils/settings.ts"
 import User from "@/models/User.ts"
+import { getUsedStorage } from "@/utils/storage.ts";
 
 let notified = false
 
@@ -8,7 +9,7 @@ export async function checkStorageAndNotify() {
     const settings = await getSettings()
     if (!settings?.enableWebhookNotifications || !settings.webhookUrl || !settings.storageLimit) return
 
-    const used = (await User.aggregate([{ $group: { _id: null, t: { $sum: "$usedStorage" } } } ]))[0]?.t ?? 0
+    const used = await getUsedStorage()
 
     const pct = used / settings.storageLimit * 100
     if (pct >= settings.webhookNotifyAt && !notified) {

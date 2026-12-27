@@ -12,7 +12,8 @@ library.add(
     s.faUserPlus,
     s.faFile,
     s.faChartSimple,
-    s.faTrash
+    s.faTrash,
+    s.faDownload
 )
 
 export default function getIcon(name: string, extra: string = "") {

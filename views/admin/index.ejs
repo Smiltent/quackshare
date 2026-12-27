@@ -23,7 +23,7 @@ const fmtSize = (b) => !b ? "0 KB"
     <div class="admin">
         <h2><%- getIcon("chart-simple", "s1") %> statistics</h2>
         <progress style="width: 100%" value="<%= usedStorage %>" max="<%= settings.storageLimit || usedStorage %>"></progress>
-        <p><%= fmtSize(usedStorage) %> / <%= (settings.storageLimit / 2**30).toFixed(0) %>GB used</p>
+        <p><%= fmtSize(usedStorage) %> / <%= settings.storageLimit ? (settings.storageLimit / 2**30).toFixed(0) + " GB" : "unlimited" %> used</p>
 
 
 
@@ -84,7 +84,7 @@ const fmtSize = (b) => !b ? "0 KB"
                     notify storage filled at X%
                 </label>
                 <label>
-                    <input type="text" name="webhookUrl" value="<%= (settings.webhookUrl) %>">
+                    <input type="text" name="webhookUrl" value="<%= (settings.webhookUrl ?? "") %>">
                     webhook url
                 </label>
             </details>

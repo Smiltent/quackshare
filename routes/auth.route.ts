@@ -6,9 +6,12 @@ import User from "@/models/User.ts"
 import bcrypt from "bcrypt"
 
 const router = Router()
-const slowDown = () => new Promise(r => setTimeout(r, 1000))
 
-router.get("/register",  (_req: Request, res: Response) => {
+function slowDown() {
+    return new Promise(r => setTimeout(r, 1000))
+}
+
+router.get("/register", (_req: Request, res: Response) => {
     res.render("auth/register")
 })
 
@@ -81,7 +84,9 @@ router.post("/login", async (req: Request, res: Response) => {
     if (!valid) {
         await slowDown()
         return res.status(401).render("auth/login", { err: "invalid credentials" })
-    } 
+    }
+
+    if (found.disabled) return res.status(403).render("/auth/login", { err: "your account is disabled" })
 
     req.session.userId = found._id.toString()
     req.session.role = found.role

@@ -1,6 +1,7 @@
 
 import { requireAdmin, requireAuth } from "@/middlewares/auth.middleware.ts"
 import { updateSettings } from "@/utils/settings.ts"
+import { getUsedStorage } from "@/utils/storage.ts"
 import { Router, Request, Response } from "express"
 import { deleteFile } from "@/utils/delFile.ts"
 import Invite from "@/models/Invite.ts"
@@ -14,7 +15,7 @@ router.get("/", requireAuth, requireAdmin, async (req: Request, res: Response) =
         User.find().sort({ createdAt: -1 }).lean(),
         File.find().populate("owner", "user").sort({ createdAt: -1 }).limit(200).lean(),
         Invite.find().sort({ _id: -1 }).lean(),
-        User.aggregate([{ $group: { _id: null, total: { $sum: "$usedStorage" } } }]).then(r => r[0]?.total ?? 0)
+        getUsedStorage()
     ])
 
     res.render("admin/index", { users, files, invites, usedStorage })
@@ -25,7 +26,10 @@ router.get("/", requireAuth, requireAdmin, async (req: Request, res: Response) =
 
 router.post("/settings", requireAuth, requireAdmin, async (req: Request, res: Response) => {
     const b = req.body
-    const numb = (v: unknown, fallback: number) => Math.max(0, parseInt(String(v)) || fallback)
+    const numb = (v: unknown, fallback: number) => {
+        const n = parseInt(String(v))
+        return Number.isFinite(n) ? Math.max(0, n) : fallback
+    }
 
     let oidcGroupLimits = {}
     try {

@@ -9,7 +9,7 @@
 * [x] File uploading via S3
 * [x] User authentification
 * [x] IDP, grabbing groups and providing limits based on them
-* [ ] Notifications (webhooks) about notifying admins about storage getting filled up
+* [x] Notifications (webhooks) about notifying admins about storage getting filled up
 * [x] Admin panel to manage files, limits, users, settings (invite or public based, require account, etc)
 
 # Setup

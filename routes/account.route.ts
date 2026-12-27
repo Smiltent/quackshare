@@ -9,10 +9,11 @@ import bcrypt from "bcrypt"
 
 const router = Router()
 
-const back = (res: Response, key: "err" | "msg", text: string) =>
-    res.redirect(`/settings?${key}=${encodeURIComponent(text)}`)
+function back(res: Response, key: "err" | "msg", text: string) {
+    return res.redirect(`/settings?${key}=${encodeURIComponent(text)}`)
+}
 
-router.post("/password", async (req: Request, res: Response) => {
+router.post("/password", requireAuth, async (req: Request, res: Response) => {
     const { current, newPass } = req.body
     if (!current || !newPass) return back(res, "err", "both current and new password are required")
  

@@ -8,12 +8,14 @@ import { s3 } from "@/index.ts"
 type FileDoc = HydratedDocument<InferSchemaType<typeof File.schema>>
 
 export async function deleteFile(file: FileDoc, status: "expired" | "deleted" = "deleted") {
-    await s3.delete(file.s3!.key).catch(() => {})
+    const wasActive = file.status === "active"
 
+    await s3.delete(file.s3!.key).catch(() => {})
+    
     file.status = status
     await file.save()
 
-    if (file.owner) {
+    if (wasActive && file.owner) {
         await User.findByIdAndUpdate(file.owner, { $inc: { usedStorage: -file.sizeInBytes } })
     }
 }
