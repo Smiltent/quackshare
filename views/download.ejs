@@ -20,11 +20,23 @@ const fmtSize = (b) => !b ? "0 KB"
             <%= fmtSize(file.sizeInBytes) %>
             expires <%= new Date(file.expiresAt).toLocaleString() %>
         </p>
+        <p>
+            <% if (file.sha256) { %>sha256: <code><%= file.sha256 %></code><br><% } %>
+            downloaded <%= file.downloadCount %> time<%= file.downloadCount === 1 ? "" : "s" %><% if (file.maxDownloads) { %> / max <%= file.maxDownloads %><% } %>
+        </p>
     </div>
 
     <div class="uploadForm">
-        <a href="<%= dl %>" class="uploadBtn" download>
-            <%- getIcon("download", "block s1") %> download
-        </a>
+        <% if (locked) { %>
+            <form action="/f/<%= file.url %>/unlock" method="POST">
+                <input type="password" name="password" placeholder="password" required autofocus>
+                <button type="submit" class="uploadBtn">unlock</button>
+            </form>
+            <% if (pwError) { %><p class="error" style="margin-top: 1rem"><%= pwError %></p><% } %>
+        <% } else { %>
+            <a href="/f/<%= file.url %>/dl" class="uploadBtn">
+                <%- getIcon("download", "block s1") %> download
+            </a>
+        <% } %>
     </div>
 </div>

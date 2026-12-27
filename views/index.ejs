@@ -40,6 +40,12 @@ const fmtSize = (b) => !b ? "0 KB"
             <div class="uploadForm">
                 <label for="file" class="uploadBtn">Choose a file</label>
                 <input type="file" name="file" id="file" required hidden>
+
+                <details>
+                    <summary>extra settings</summary>
+                    <input type="password" id="filePassword" placeholder="password (optional)">
+                    <input type="number" id="fileMaxDownloads" min="1" placeholder="max downloads (optional)">
+                </details>
             </div>
 
             <div class="uploadProgress" id="uploadProgress" hidden>
@@ -99,7 +105,13 @@ const fmtSize = (b) => !b ? "0 KB"
         const sign = await fetch("/upload/sign", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: f.name, size: f.size, mime: f.type || "application/octet-stream" })
+            body: JSON.stringify({ 
+                name: f.name, 
+                size: f.size, 
+                mime: f.type || "application/octet-stream",
+                password: document.getElementById("filePassword").value || null,
+                maxDownloads: document.getElementById("fileMaxDownloads").value || null 
+            })
         })
 
         if (!sign.ok) {

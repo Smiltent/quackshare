@@ -39,12 +39,20 @@ const fmtSize = (b) => !b ? "0 KB"
                     global storage limit (GB)
                 </label>
                 <label>
+                    <input type="number" min="0" name="unauthenticatedMaxUploadsPerIPPerDay" value="<%= settings.unauthenticatedMaxUploadsPerIPPerDay %>">
+                    anon max uploads per IP per day (0 = unlimited)
+                </label>
+                <label>
                     <input type="number" min="0" name="unauthenticatedMaxUploadLimit" value="<%= (settings.unauthenticatedMaxUploadLimit / 2**20).toFixed(0) %>">
                     anon max upload limit (MB)
                 </label>
                 <label>
                     <input type="number" min="0" name="unauthenticatedMaxDays" value="<%= (settings.unauthenticatedMaxDays) %>">
                     anon max days
+                </label>
+                <label>
+                    <input type="number" min="0" name="authenticatedMaxUploadsPerIPPerDay" value="<%= settings.authenticatedMaxUploadsPerIPPerDay %>">
+                    user max uploads per IP per day (0 = unlimited)
                 </label>
                 <label>
                     <input type="number" min="0" name="authenticatedMaxStorageLimit" value="<%= (settings.authenticatedMaxStorageLimit / 2**20).toFixed(0) %>">
@@ -57,6 +65,27 @@ const fmtSize = (b) => !b ? "0 KB"
                 <label>
                     <input type="number" min="0" name="authenticatedMaxDays" value="<%= (settings.authenticatedMaxDays) %>">
                     user max days
+                </label>
+            </details>
+
+
+
+            <details>
+                <summary>
+                    webhooks
+                </summary>
+
+                <label>
+                    <input type="checkbox" name="enableWebhookNotifications" <%= settings.enableWebhookNotifications ? "checked" : "" %>>
+                    enable webhook notifications
+                </label>
+                <label>
+                    <input type="number" name="webhookNotifyAt" value="<%= (settings.webhookNotifyAt) %>">
+                    notify storage filled at X%
+                </label>
+                <label>
+                    <input type="text" name="webhookUrl" value="<%= (settings.webhookUrl) %>">
+                    webhook url
                 </label>
             </details>
 
@@ -148,8 +177,8 @@ const fmtSize = (b) => !b ? "0 KB"
                 <th>name</th>
                 <th>owner</th>
                 <th>size</th>
-                <th>expires</th>
                 <th>status</th>
+                <th>actions</th>
             </tr>
             <% for (const file of files) { %>
                 <tr>
@@ -159,7 +188,9 @@ const fmtSize = (b) => !b ? "0 KB"
                     <td><%= file.status %></td>
                     <td>
                         <% if (file.status !== "deleted") { %>
-                            <form action="/admin/files/<%= file._id %>/delete" method="POST"></form>
+                            <form action="/admin/files/<%= file._id %>/delete" method="POST">
+                                <button type="submit">delete</button>
+                            </form>
                         <% } %>
                     </td>
                 </tr>

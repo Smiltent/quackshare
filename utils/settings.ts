@@ -5,11 +5,13 @@ let cache: SettingsData | null = null
 
 export async function getSettings() {
     if (!cache) {
-        cache = await Settings.findOneAndUpdate(
+        const doc = await Settings.findOneAndUpdate(
             { key: "global" },
             { $setOnInsert: { key: "global" }},
             { upsert: true, returnDocument: 'after', lean: true }
         )
+
+        cache = Settings.hydrate(doc).toObject()
     }
 
     return cache

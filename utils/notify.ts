@@ -6,20 +6,20 @@ let notified = false
 
 export async function checkStorageAndNotify() {
     const settings = await getSettings()
-    if (!settings?.webhookUrl || !settings?.storageLimit) return
+    if (!settings?.enableWebhookNotifications || !settings.webhookUrl || !settings.storageLimit) return
 
     const used = (await User.aggregate([{ $group: { _id: null, t: { $sum: "$usedStorage" } } } ]))[0]?.t ?? 0
 
-    const pct = used / settings.storageLimit
-    if (pct >= 0.9 && !notified) {
+    const pct = used / settings.storageLimit * 100
+    if (pct >= settings.webhookNotifyAt && !notified) {
         notified = true
 
         await fetch(settings.webhookUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: `quackshare storage at ${(used / 2**30).toFixed(1)}GB / ${(settings.storageLimit / 2**30).toFixed(0)} GB` })
+            body: JSON.stringify({ text: `quackshare storage at ${(used / 2**30).toFixed(1)}GB / ${(settings.storageLimit / 2**30).toFixed(0)} GB (${pct.toFixed(0)}%)` })
         }).catch(() => {})
     }
 
-    if (pct < 0.85) notified = false
+    if (pct < settings.webhookNotifyAt - 5) notified = false
 }

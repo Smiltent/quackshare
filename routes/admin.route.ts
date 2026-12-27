@@ -37,13 +37,18 @@ router.post("/settings", requireAuth, requireAdmin, async (req: Request, res: Re
         allowRegistering: b.allowRegistering === "on",
         registeringInviteOnly: b.registeringInviteOnly === "on",
 
+        enableWebhookNotifications: b.enableWebhookNotifications === "on",
+        webhookNotifyAt: Math.min(100, Math.max(1, numb(b.webhookNotifyAt, 85))),
         webhookUrl: b.webhookUrl,
         storageLimit: numb(b.storageLimitGB, 1000) * 2**30,
 
         oidcGroupLimits,
 
+        unauthenticatedMaxUploadsPerIPPerDay: numb(b.unauthenticatedMaxUploadsPerIPPerDay, 0),
         unauthenticatedMaxUploadLimit: numb(b.unauthenticatedMaxUploadLimit, 25) * 2**20,
         unauthenticatedMaxDays: numb(b.unauthenticatedMaxDays, 7),
+
+        authenticatedMaxUploadsPerIPPerDay: numb(b.authenticatedMaxUploadsPerIPPerDay, 0),
         authenticatedMaxStorageLimit: numb(b.authenticatedMaxStorageLimit, 25) * 2**20,
         authenticatedMaxUploadLimit: numb(b.authenticatedMaxUploadLimit, 1024) * 2**20,
         authenticatedMaxDays: numb(b.authenticatedMaxDays, 30)

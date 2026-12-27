@@ -13,9 +13,9 @@ const back = (res: Response, key: "err" | "msg", text: string) =>
     res.redirect(`/settings?${key}=${encodeURIComponent(text)}`)
 
 router.post("/password", async (req: Request, res: Response) => {
-    const { current, newPass } = req.Body
+    const { current, newPass } = req.body
     if (!current || !newPass) return back(res, "err", "both current and new password are required")
-
+ 
     const user = await User.findById(req.session.userId)
     if (!user || !(await bcrypt.compare(String(current), user.pass))) return back(res, "err", "current psasword is incorrect")
     

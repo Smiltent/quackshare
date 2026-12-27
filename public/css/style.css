@@ -38,8 +38,9 @@ input:focus {
     display: none !important;
 }
 
-/* helper */
 .block { display: block; }
+code { overflow-wrap: anywhere; }
+.error { color: var(--red); text-align: center; }
 
 .s1 { width: 1rem; height: 1rem; }
 .s2 { width: 1.5rem; height: 1.5rem; }
@@ -159,6 +160,30 @@ input:focus {
     padding: 1rem 4rem;
     border-radius: 0.5rem;
 }
+
+.uploadForm input[type="password"],
+.uploadForm input[type="number"] {
+    display: block;
+    box-sizing: border-box;
+    margin: 0.75rem auto 0;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    border: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    border-radius: 0.25rem;
+    background-color: color-mix(in srgb, var(--text) 5%, var(--background));
+    color: var(--text);
+}
+
+.uploadForm form {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    align-items: center;
+    margin-top: 2rem;
+}
+
+.uploadForm form input { margin: 0; }
+.uploadForm form .uploadBtn { margin: 0; padding: 0.7rem 2rem; }
 
 .authForm {
     padding: 9rem 5rem 0;

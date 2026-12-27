@@ -24,9 +24,12 @@ const FileSchema = new Schema({
         index: true
     },
 
-    expiresAt: { type: Date, required: true, index: true }
+    expiresAt: { type: Date, required: true, index: true },
 
-    // TODO: maybe later on, add download count? password? max downloads? password? 
+    downloadCount: { type: Number, default: 0, min: 0 },
+    maxDownloads: { type: Number, default: null, min: 1 },
+    password: { type: String, default: null },
+    uploaderIP: { type: String, default: "", index: true }
 }, { timestamps: true })
 
 FileSchema.index({ status: 1, expiresAt: 1 })
