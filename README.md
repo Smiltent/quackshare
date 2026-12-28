@@ -3,7 +3,7 @@
 <img src="_header.png">
 
 # About
-...
+Quackshare is a super simple S3 file storage uploader, inspired by https://catbox.moe.
 
 # Features
 * [x] File uploading via S3
@@ -19,6 +19,9 @@ Install the [Deno](https://deno.com/) runtime. Then, run:
 deno run start
 ```
 The server will be active on `http://localhost:3000`!
+
+# AI Usage
+Whilst creating, AI was used for some auto completions, design choices and bug finding.
 
 # License
 [LICENSE](LICENSE)
