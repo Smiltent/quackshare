@@ -30,6 +30,7 @@ router.post("/register", async (req: Request, res: Response) => {
             { $inc: { used: 1 } }
         )
         if (!valid) return res.status(400).render("auth/register", { err: "invalid or fully used invite code" })
+
         req.body._inviteOwner = valid.owner
     }
 
@@ -86,7 +87,7 @@ router.post("/login", async (req: Request, res: Response) => {
         return res.status(401).render("auth/login", { err: "invalid credentials" })
     }
 
-    if (found.disabled) return res.status(403).render("/auth/login", { err: "your account is disabled" })
+    if (found.disabled) return res.status(403).render("auth/login", { err: "your account is disabled" })
 
     req.session.userId = found._id.toString()
     req.session.role = found.role

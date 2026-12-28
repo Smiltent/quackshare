@@ -43,18 +43,6 @@ const fmtSize = (b) => !b ? "0 KB"
         <h2 class="p-top-2"><%- getIcon("key", "s1") %> account</h2>
         <form action="/account/password" method="POST">
             <label>
-                <input type="text" name="username" value="<%= authenticated.user %>" placeholder="<%= authenticated.user %>" required>
-                username
-            </label>
-            <label>
-                <input type="email" name="email" value="<%= authenticated.email %>" placeholder="<%= authenticated.email %>" required>
-                email
-            </label>
-            <button type="submit">change details</button>
-        </form>
-
-        <form action="/account/password" method="POST">
-            <label>
                 <input type="password" name="current" required>
                 current password
             </label>

@@ -81,7 +81,7 @@ router.post("/users/:id/toggle-disable", requireAuth, requireAdmin, async (req: 
 
 router.post("/files/:id/delete", requireAuth, requireAdmin, async (req: Request, res: Response) => {
     const file = await File.findById(req.params.id)
-    if (file && file.status !== "deleted") await deleteFile(file)
+    if (file && (file.status === "active" || file.status === "pending")) await deleteFile(file)
 
     res.redirect("/admin")
 })

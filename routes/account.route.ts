@@ -26,7 +26,7 @@ router.post("/password", requireAuth, async (req: Request, res: Response) => {
     back(res, "msg", "password updated")
 })
 
-router.get("/delete", requireAuth, async (req: Request, res: Response) => {
+router.post("/delete", requireAuth, async (req: Request, res: Response) => {
     const user = await User.findById(req.session.userId)
     if (!user || !(await bcrypt.compare(String(req.body.pass ?? ""), user.pass))) {
         return back(res, "err", "password is incorrect")

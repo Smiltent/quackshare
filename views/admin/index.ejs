@@ -187,7 +187,7 @@ const fmtSize = (b) => !b ? "0 KB"
                     <td><%= fmtSize(file.sizeInBytes) %></td>
                     <td><%= file.status %></td>
                     <td>
-                        <% if (file.status !== "deleted") { %>
+                        <% if (file.status === "active" || file.status === "pending") { %>
                             <form action="/admin/files/<%= file._id %>/delete" method="POST">
                                 <button type="submit">delete</button>
                             </form>

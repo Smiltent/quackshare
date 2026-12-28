@@ -7,5 +7,5 @@ export async function getUsedStorage() {
         { $group: { _id: null, total: { $sum: "$sizeInBytes" }}}
     ])
 
-    return res.total ?? 0
+    return res?.total ?? 0
 }
